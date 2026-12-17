@@ -43,7 +43,7 @@ description: "Lista de tareas para implementar la metrica avanzada de usuarios r
 
 - [X] T007 [P] [US1] Crear pruebas MockMvc E2E para los recursos Actuator y el formato Prometheus en `backend/app/src/test/java/com/dappunq/e2e/ActuatorMetricsE2ETest.java`.
 - [X] T008 [US1] Verificar la exposición de `/actuator/health`, `/actuator/metrics` y `/actuator/prometheus` contra `backend/specs/019-metrica-avanzada/contracts/actuator-metrics.md`.
-- [X] T009 [US1] Agregar a `backend/postman/observability.postman_collection.json` las solicitudes de salud, catálogo y exportación Prometheus.
+- [X] T009 [US1] Agregar a `../../../docs/postman/observability.postman_collection.json` las solicitudes de salud, catálogo y exportación Prometheus.
 
 **Checkpoint**: US1 entrega observabilidad HTTP independiente y valida el formato recolectable.
 
@@ -59,7 +59,7 @@ description: "Lista de tareas para implementar la metrica avanzada de usuarios r
 - [X] T011 [P] [US2] Añadir al E2E `backend/app/src/test/java/com/dappunq/e2e/ActuatorMetricsE2ETest.java` la validación inicial, éxito de `POST /register`, rechazo duplicado y rechazo por datos inválidos.
 - [X] T012 [US2] Crear `backend/app/src/main/java/com/dappunq/config/MetricsConfig.java` con un Gauge Micrometer de nombre `dapp.registered.users.total` conectado a `UserRepository.countRegisteredUsers()`.
 - [X] T013 [US2] Completar en `backend/app/src/test/java/com/dappunq/e2e/ActuatorMetricsE2ETest.java` la comprobación de `# HELP`, `# TYPE dapp_registered_users_total gauge` y el valor persistido en `/actuator/prometheus`.
-- [X] T014 [US2] Añadir a `backend/postman/observability.postman_collection.json` la consulta de `/actuator/metrics/dapp.registered.users.total`.
+- [X] T014 [US2] Añadir a `../../../docs/postman/observability.postman_collection.json` la consulta de `/actuator/metrics/dapp.registered.users.total`.
 
 **Checkpoint**: US2 refleja el total persistido y no modifica su valor ante altas rechazadas.
 
@@ -74,7 +74,7 @@ description: "Lista de tareas para implementar la metrica avanzada de usuarios r
 - [X] T015 [P] [US3] Crear pruebas E2E de autorización pública y protegida en `backend/app/src/test/java/com/dappunq/e2e/ActuatorMetricsE2ETest.java`.
 - [X] T016 [US3] Permitir únicamente GET de `/actuator/health` y `/actuator/prometheus` en `backend/app/src/main/java/com/dappunq/security/SecurityConfig.java`; mantener metrics y `/actuator/metrics/**` bajo la autenticación general.
 - [X] T017 [US3] Agregar pruebas de regresión de autorización para una ruta de negocio y la protección JWT existente a `backend/app/src/test/java/com/dappunq/e2e/ActuatorMetricsE2ETest.java`.
-- [X] T018 [US3] Incluir en `backend/postman/observability.postman_collection.json` el login existente y las solicitudes protegidas con JWT.
+- [X] T018 [US3] Incluir en `../../../docs/postman/observability.postman_collection.json` el login existente y las solicitudes protegidas con JWT.
 
 **Checkpoint**: US3 habilita recolección automática sin exponer el catálogo ni reducir la protección de negocio.
 
@@ -85,7 +85,7 @@ description: "Lista de tareas para implementar la metrica avanzada de usuarios r
 **Purpose**: Completar documentación, arquitectura y validación integral.
 
 - [X] T019 [P] Añadir o completar reglas de arquitectura para el nuevo `MetricsConfig` en `backend/app/src/test/java/com/dappunq/architecture/ArchitectureRulesTest.java`, verificando producción y exclusión de test sources.
-- [X] T020 [P] Verificar que la colección `backend/postman/observability.postman_collection.json` documenta las cuatro rutas Actuator y el flujo de login existente.
+- [X] T020 [P] Verificar que la colección `../../../docs/postman/observability.postman_collection.json` documenta las cuatro rutas Actuator y el flujo de login existente.
 - [X] T021 Ejecutar la guía de validación de `backend/specs/019-metrica-avanzada/quickstart.md` desde `backend/`.
 - [X] T022 Ejecutar `backend/gradlew.bat test` y resolver cualquier falla de unitarias, integración, E2E, Testcontainers o ArchUnit.
 - [X] T023 Revisar que no cambió ninguna ruta ni protección de autenticación, jugadores, ranking, valuación, órdenes o scraping fuera del alcance de observabilidad.
