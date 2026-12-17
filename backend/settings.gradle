@@ -3,4 +3,3 @@ plugins {
 }
 
 rootProject.name = 'dapp-unq-grupo-r'
-include('app')

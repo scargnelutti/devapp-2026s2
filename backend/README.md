@@ -29,5 +29,5 @@ mientras que el valor `0` se conserva.
 
 ## Tests
 ```bash
-./gradlew :app:test
+./gradlew test
 ```

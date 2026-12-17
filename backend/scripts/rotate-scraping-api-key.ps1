@@ -1,7 +1,7 @@
 $ErrorActionPreference = "Stop"
 
 $repoRoot = Split-Path -Parent $PSScriptRoot
-$jarPath = Join-Path $repoRoot "app\build\libs\app-0.0.1-SNAPSHOT.jar"
+$jarPath = Join-Path $repoRoot "build\libs\app-0.0.1-SNAPSHOT.jar"
 $javaExecutable = if ($env:JAVA_HOME) {
     Join-Path $env:JAVA_HOME "bin\java.exe"
 } else {
