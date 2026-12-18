@@ -20,19 +20,22 @@ import com.dappunq.persistence.UserRepository;
 import com.dappunq.persistence.invitacion.InvitationRepository;
 import com.dappunq.persistence.order.OrdenRepository;
 import com.dappunq.service.InvitacionService;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.transaction.annotation.Transactional;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.List;
+import java.util.stream.Collectors;
 
 import static com.dappunq.config.TestcontainersConfig.POSTGRES_IMAGE;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -43,7 +46,6 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
 @SpringBootTest
-@Transactional
 @Testcontainers
 class InvitacionServiceIntegrationTest {
     @Container
@@ -78,8 +80,31 @@ class InvitacionServiceIntegrationTest {
     @Autowired
     private PlayerRepository players;
 
+    @Autowired
+    private JdbcClient jdbcClient;
+
     @MockitoBean
     private InvitationMailSender mailSender;
+
+    @BeforeEach
+    void truncateTables() {
+        String schema = jdbcClient.sql("SELECT current_schema()")
+                .query(String.class)
+                .single();
+        List<String> tables = jdbcClient.sql(
+                        "SELECT tablename FROM pg_tables WHERE schemaname = current_schema()")
+                .query(String.class)
+                .list();
+        if (tables.isEmpty()) {
+            return;
+        }
+
+        String qualifiedTables = tables.stream()
+                .map(table -> quoteIdentifier(schema) + "." + quoteIdentifier(table))
+                .collect(Collectors.joining(", "));
+        jdbcClient.sql("TRUNCATE TABLE " + qualifiedTables + " RESTART IDENTITY CASCADE")
+                .update();
+    }
 
     @Test
     void invitarNormalizaElCorreoYGuardaLaInvitacionComoEnviada() {
@@ -195,5 +220,9 @@ class InvitacionServiceIntegrationTest {
 
     private User createUser(String name) {
         return users.save(new User(name, name + "@example.com", "password-hash"));
+    }
+
+    private String quoteIdentifier(String identifier) {
+        return "\"" + identifier.replace("\"", "\"\"") + "\"";
     }
 }
