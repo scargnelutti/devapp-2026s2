@@ -16,10 +16,3 @@ CREATE INDEX IF NOT EXISTS idx_estrategia_status_user_type
 
 CREATE INDEX IF NOT EXISTS idx_tenencias_player_user_tokens
     ON tenencias (jugador_id, usuario_id, tokens);
-
-CREATE TABLE IF NOT EXISTS metric_normalization (
-    metric VARCHAR(64) PRIMARY KEY,
-    minimum_value NUMERIC(19, 8) NOT NULL,
-    maximum_value NUMERIC(19, 8) NOT NULL,
-    calculated_at TIMESTAMP WITH TIME ZONE NOT NULL
-);
