@@ -10,7 +10,7 @@ import com.dappunq.persistence.entities.*;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.testcontainers.containers.PostgreSQLContainer;
@@ -44,13 +44,16 @@ class RankingRepositoryAdapterIntegrationTest {
     @Autowired HoldingRepository holdings;
     @Autowired ValuationRepository valuations;
     @Autowired StrategyConfigRepository configurations;
-    @Autowired JdbcTemplate jdbcTemplate;
+    @Autowired JdbcClient jdbcClient;
 
     @Test
     void consolidaVigentesAplicaFallbackFiltraYPagina() {
-        jdbcTemplate.update("DELETE FROM tenencias WHERE jugador_id IN (SELECT id FROM players WHERE external_id = 700)");
-        jdbcTemplate.update("DELETE FROM valuaciones WHERE jugador_id IN (SELECT id FROM players WHERE external_id = 700)");
-        jdbcTemplate.update("DELETE FROM players WHERE external_id = 700");
+        jdbcClient.sql("DELETE FROM tenencias WHERE jugador_id IN (SELECT id FROM players WHERE external_id = 700)")
+            .update();
+        jdbcClient.sql("DELETE FROM valuaciones WHERE jugador_id IN (SELECT id FROM players WHERE external_id = 700)")
+            .update();
+        jdbcClient.sql("DELETE FROM players WHERE external_id = 700")
+            .update();
         var superusuario = users.findByNombreIgnoreCase("superuser")
             .orElseGet(() -> users.save(new UserEntity("superuser", "ranking-superuser@example.com", "hash")));
         var inversor = users.findByNombreIgnoreCase("ranking-inversor")
@@ -77,7 +80,7 @@ class RankingRepositoryAdapterIntegrationTest {
         valuations.save(new ValuationEntity(inversorB, jugador, BigDecimal.valueOf(11.00),
             StrategyType.ESTRATEGIA_B, ExecutionType.MANUAL));
 
-        var adapter = new RankingRepositoryAdapter(jdbcTemplate);
+        var adapter = new RankingRepositoryAdapter(jdbcClient);
         var pagina = adapter.buscar(new RankingFiltros("Premier League", "Arsenal", "Forward", 1, 20));
 
         assertEquals(1, pagina.total());
