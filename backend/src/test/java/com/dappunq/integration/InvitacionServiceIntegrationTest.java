@@ -87,7 +87,7 @@ class InvitacionServiceIntegrationTest {
     private InvitationMailSender mailSender;
 
     @BeforeEach
-    void truncateTables() {
+    void setUp() {
         String schema = jdbcClient.sql("SELECT current_schema()")
                 .query(String.class)
                 .single();

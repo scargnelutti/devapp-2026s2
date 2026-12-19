@@ -23,7 +23,7 @@ class RankingCacheE2ETest {
         Cache cache = new ConcurrentMapCache("playersRankingCache");
         try (Connection connection = DriverManager.getConnection(
                 postgres.getJdbcUrl(), postgres.getUsername(), postgres.getPassword())) {
-            connection.createStatement().execute("create table ranking_fixture (valor integer)");
+            connection.createStatement().execute("create temporary table ranking_fixture (valor integer)");
             connection.createStatement().execute("insert into ranking_fixture values (10)");
             var result = connection.createStatement().executeQuery("select valor from ranking_fixture");
             result.next();
