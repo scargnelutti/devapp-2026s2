@@ -26,7 +26,6 @@ import io.micrometer.core.instrument.MeterRegistry;
 import java.security.Principal;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
-import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
@@ -179,9 +178,7 @@ public class EndpointAuditAspect {
         }
         if (source.isObject()) {
             ObjectNode result = objectMapper.createObjectNode();
-            Iterator<Map.Entry<String, JsonNode>> fields = source.fields();
-            while (fields.hasNext()) {
-                Map.Entry<String, JsonNode> field = fields.next();
+            for (Map.Entry<String, JsonNode> field : source.properties()) {
                 if (isSensitiveKey(field.getKey())) {
                     result.put(field.getKey(), "***");
                 } else {
