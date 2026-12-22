@@ -2,8 +2,6 @@ package com.dappunq.e2e;
 
 import com.dappunq.TestUtils;
 import com.dappunq.persistence.UserRepository;
-import com.dappunq.persistence.order.OrdenRepository;
-import io.micrometer.core.instrument.MeterRegistry;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -51,12 +49,6 @@ class ActuatorMetricsE2ETest {
 
     @Autowired
     private UserRepository userRepository;
-
-    @Autowired
-    private OrdenRepository ordenRepository;
-    // TODO: borrar esto que no se usa
-    @Autowired
-    private MeterRegistry meterRegistry;
 
     private MockMvc mockMvc;
 
