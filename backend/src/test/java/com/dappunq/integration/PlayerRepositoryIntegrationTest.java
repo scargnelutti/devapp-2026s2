@@ -49,22 +49,17 @@ class PlayerRepositoryIntegrationTest {
 
     @Test
     void cuentaFiltraPaginaYDesempataPorId() {
-        var liga = leagues.findByExternalId(902L).orElseGet(() ->
-                leagues.save(new LeagueEntity(902L, "Liga Paginada", "Argentina")));
-        var equipoA = teams.findByExternalId(801L).orElseGet(() ->
-                teams.save(new TeamEntity(801L, "Equipo A")));
-        var equipoB = teams.findByExternalId(802L).orElseGet(() ->
-                teams.save(new TeamEntity(802L, "Equipo B")));
-
-        var uno = players.findByExternalId(7001L).orElseGet(() ->
-                players.save(new PlayerEntity(7001L, "Ana", equipoA, liga, null, null, null,
-                        "Forward", null, null, null, null, null, null, null, null, null, null)));
-        var dos = players.findByExternalId(7002L).orElseGet(() ->
-                players.save(new PlayerEntity(7002L, "Ana", equipoB, liga, null, null, null,
-                        "Midfielder", null, null, null, null, null, null, null, null, null, null)));
-
-        uno.setId(uno.getId());
-        dos.setId(dos.getId());
+        var liga = leagues.save(new LeagueEntity(902L, "Liga Paginada", "Argentina"));
+        var equipoA = teams.save(new TeamEntity(801L, "Equipo A"));
+        var equipoB = teams.save(new TeamEntity(802L, "Equipo B"));
+        players.save(new PlayerEntity(7001L, "Ana", equipoA, liga,
+            null, null, null,
+            "Forward", null, null, null, null, null,
+            null, null, null, null, null));
+        players.save(new PlayerEntity(7002L, "Ana", equipoB, liga,
+            null, null, null, "Midfielder", null, null,
+            null, null, null, null, null,
+            null, null, null));
 
         var filtros = new FiltrosCatalogo(902L, null, " forward ", 1, 1);
         var pagina = players.findAll(PlayerRepository.conFiltros(filtros),

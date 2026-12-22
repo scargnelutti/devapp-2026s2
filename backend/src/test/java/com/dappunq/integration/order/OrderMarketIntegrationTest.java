@@ -214,20 +214,33 @@ class OrderMarketIntegrationTest {
         crearVenta(request(seller, 2, "10.00", "0.00"));
         CountDownLatch start = new CountDownLatch(1);
         ExecutorService executor = Executors.newFixedThreadPool(2);
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
+        Future<?> first = null;
+        Future<?> second = null;
+        boolean workersCompleted = false;
         try {
-            Future<?> first = executor.submit(() -> {
-                await(start);
+            first = executor.submit(() -> {
+                await(start, deadline);
                 return crearCompra(request(buyer, 2, "10.00", "0.00"));
             });
-            Future<?> second = executor.submit(() -> {
-                await(start);
+            second = executor.submit(() -> {
+                await(start, deadline);
                 return crearCompra(request(buyerTwo, 2, "10.00", "0.00"));
             });
             start.countDown();
-            first.get(5, TimeUnit.SECONDS);
-            second.get(5, TimeUnit.SECONDS);
+            first.get(remainingNanos(deadline), TimeUnit.NANOSECONDS);
+            second.get(remainingNanos(deadline), TimeUnit.NANOSECONDS);
+            workersCompleted = true;
         } finally {
-            executor.shutdownNow();
+            if (!workersCompleted) {
+                if (first != null) {
+                    first.cancel(true);
+                }
+                if (second != null) {
+                    second.cancel(true);
+                }
+            }
+            stopExecutor(executor, workersCompleted);
         }
 
         List<OrdenEntity> saved = orders.findAll();
@@ -393,12 +406,40 @@ class OrderMarketIntegrationTest {
         invitationRepository.deleteAll();
     }
 
-    private static void await(CountDownLatch latch) {
+    private static void await(CountDownLatch latch, long deadline)
+            throws InterruptedException, TimeoutException {
+        if (!latch.await(remainingNanos(deadline), TimeUnit.NANOSECONDS)) {
+            throw new TimeoutException("Timed out waiting to start concurrent order requests");
+        }
+    }
+
+    private static long remainingNanos(long deadline) throws TimeoutException {
+        long remaining = deadline - System.nanoTime();
+        if (remaining <= 0) {
+            throw new TimeoutException("Timed out waiting for concurrent order requests");
+        }
+        return remaining;
+    }
+
+    private static void stopExecutor(ExecutorService executor, boolean workersCompleted)
+            throws InterruptedException {
+        if (workersCompleted) {
+            executor.shutdown();
+        } else {
+            executor.shutdownNow();
+        }
+
         try {
-            latch.await();
+            if (!executor.awaitTermination(1, TimeUnit.SECONDS)) {
+                executor.shutdownNow();
+                if (!executor.awaitTermination(1, TimeUnit.SECONDS)) {
+                    throw new IllegalStateException("Concurrent order worker threads did not terminate");
+                }
+            }
         } catch (InterruptedException exception) {
+            executor.shutdownNow();
             Thread.currentThread().interrupt();
-            throw new IllegalStateException("Interrumpido mientras se iniciaba la operación concurrente", exception);
+            throw exception;
         }
     }
 }
