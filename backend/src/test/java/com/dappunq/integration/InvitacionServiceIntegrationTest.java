@@ -1,5 +1,6 @@
 package com.dappunq.integration;
 
+import com.dappunq.TestUtils;
 import com.dappunq.adapter.InvitationMailSender;
 import com.dappunq.exception.UserNotFoundException;
 import com.dappunq.model.User;
@@ -34,8 +35,6 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.math.BigDecimal;
 import java.time.Instant;
-import java.util.List;
-import java.util.stream.Collectors;
 
 import static com.dappunq.config.TestcontainersConfig.POSTGRES_IMAGE;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -48,6 +47,9 @@ import static org.mockito.Mockito.verify;
 @SpringBootTest
 @Testcontainers
 class InvitacionServiceIntegrationTest {
+    @Autowired
+    private TestUtils testUtils;
+
     @Container
     static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>(POSTGRES_IMAGE);
 
@@ -88,22 +90,7 @@ class InvitacionServiceIntegrationTest {
 
     @BeforeEach
     void setUp() {
-        String schema = jdbcClient.sql("SELECT current_schema()")
-                .query(String.class)
-                .single();
-        List<String> tables = jdbcClient.sql(
-                        "SELECT tablename FROM pg_tables WHERE schemaname = current_schema()")
-                .query(String.class)
-                .list();
-        if (tables.isEmpty()) {
-            return;
-        }
-
-        String qualifiedTables = tables.stream()
-                .map(table -> quoteIdentifier(schema) + "." + quoteIdentifier(table))
-                .collect(Collectors.joining(", "));
-        jdbcClient.sql("TRUNCATE TABLE " + qualifiedTables + " RESTART IDENTITY CASCADE")
-                .update();
+        testUtils.cleanDatabase();
     }
 
     @Test
@@ -222,7 +209,4 @@ class InvitacionServiceIntegrationTest {
         return users.save(new User(name, name + "@example.com", "password-hash"));
     }
 
-    private String quoteIdentifier(String identifier) {
-        return "\"" + identifier.replace("\"", "\"\"") + "\"";
-    }
 }

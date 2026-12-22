@@ -1,5 +1,6 @@
 package com.dappunq.e2e;
 
+import com.dappunq.TestUtils;
 import com.dappunq.persistence.UserRepository;
 import com.dappunq.persistence.order.OrdenRepository;
 import io.micrometer.core.instrument.MeterRegistry;
@@ -31,6 +32,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest(properties = "management.health.mail.enabled=false")
 @Testcontainers
 class ActuatorMetricsE2ETest {
+    @Autowired
+    private TestUtils testUtils;
+
     @Container
     static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>(POSTGRES_IMAGE);
 
@@ -50,7 +54,7 @@ class ActuatorMetricsE2ETest {
 
     @Autowired
     private OrdenRepository ordenRepository;
-
+    // TODO: borrar esto que no se usa
     @Autowired
     private MeterRegistry meterRegistry;
 
@@ -58,6 +62,7 @@ class ActuatorMetricsE2ETest {
 
     @BeforeEach
     void setUp() {
+        testUtils.cleanDatabase();
         mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext)
                 .apply(SecurityMockMvcConfigurers.springSecurity())
                 .build();

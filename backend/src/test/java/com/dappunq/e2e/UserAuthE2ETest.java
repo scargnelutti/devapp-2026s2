@@ -1,5 +1,6 @@
 package com.dappunq.e2e;
 
+import com.dappunq.TestUtils;
 import com.dappunq.model.User;
 import com.dappunq.persistence.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -29,6 +30,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @Testcontainers
 class UserAuthE2ETest {
+    @Autowired
+    private TestUtils testUtils;
+
     @Container
     static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>(POSTGRES_IMAGE);
 
@@ -53,6 +57,7 @@ class UserAuthE2ETest {
 
     @BeforeEach
     void setUp() {
+        testUtils.cleanDatabase();
         mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
     }
 

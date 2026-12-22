@@ -1,5 +1,6 @@
 package com.dappunq.integration;
 
+import com.dappunq.TestUtils;
 import com.dappunq.exception.PlayerNotFoundException;
 import com.dappunq.exception.UserNotFoundException;
 import com.dappunq.model.valuation.ExecutionType;
@@ -48,8 +49,11 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @DataJpaTest
 @Testcontainers
-@Import({ValuationServiceImpl.class, ValuationPersistenceMapper.class})
+@Import({ValuationServiceImpl.class, ValuationPersistenceMapper.class, TestUtils.class})
 class ValuationServiceIntegrationTest {
+
+    @Autowired
+    private TestUtils testUtils;
 
     @Container
     static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>(POSTGRES_IMAGE);
@@ -99,6 +103,7 @@ class ValuationServiceIntegrationTest {
 
     @BeforeEach
     void setUp() {
+        testUtils.cleanDatabase();
         user = userRepository.saveAndFlush(new UserEntity("valuation-user", "valuation@example.com", "hash"));
         otherUser = userRepository.saveAndFlush(new UserEntity("other-user", "other@example.com", "hash"));
 

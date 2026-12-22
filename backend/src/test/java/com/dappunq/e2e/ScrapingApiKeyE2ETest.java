@@ -1,5 +1,6 @@
 package com.dappunq.e2e;
 
+import com.dappunq.TestUtils;
 import com.dappunq.service.ApiKeyService;
 import com.dappunq.service.ScrapingService;
 import org.junit.jupiter.api.BeforeEach;
@@ -27,6 +28,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @Testcontainers
 class ScrapingApiKeyE2ETest {
+    @Autowired
+    private TestUtils testUtils;
+
     @Container
     static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>(POSTGRES_IMAGE);
 
@@ -51,6 +55,7 @@ class ScrapingApiKeyE2ETest {
 
     @BeforeEach
     void setUp() {
+        testUtils.cleanDatabase();
         mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext)
                 .apply(SecurityMockMvcConfigurers.springSecurity())
                 .build();

@@ -1,5 +1,6 @@
 package com.dappunq.e2e;
 
+import com.dappunq.TestUtils;
 import com.dappunq.model.valuation.Metric;
 import com.dappunq.model.valuation.StrategyStatus;
 import com.dappunq.model.valuation.StrategyType;
@@ -44,6 +45,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @Testcontainers
 class OrderManagementControllerE2ETest {
+    @Autowired
+    private TestUtils testUtils;
+
     @Container
     static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>(POSTGRES_IMAGE);
 
@@ -77,16 +81,19 @@ class OrderManagementControllerE2ETest {
 
     @BeforeEach
     void setUp() {
+        testUtils.cleanDatabase();
         mockMvc = MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
-        orders.deleteAll();
-        valuationHistory.deleteAll();
-        holdings.deleteAll();
-        strategies.deleteAll();
-        apiKeys.deleteAll();
-        players.deleteAll();
-        teams.deleteAll();
-        leagues.deleteAll();
-        users.deleteAll();
+
+//        // TODO: ver si hacer un cleanDatabase() especializado
+//        orders.deleteAll();
+//        valuationHistory.deleteAll();
+//        holdings.deleteAll();
+//        strategies.deleteAll();
+//        apiKeys.deleteAll();
+//        players.deleteAll();
+//        teams.deleteAll();
+//        leagues.deleteAll();
+//        users.deleteAll();
 
         user = users.save(new UserEntity("market_e2e", "market-e2e@example.com", "password"));
         Map<Metric, BigDecimal> weights = new EnumMap<>(Metric.class);

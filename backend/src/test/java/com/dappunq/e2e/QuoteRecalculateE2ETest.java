@@ -1,5 +1,6 @@
 package com.dappunq.e2e;
 
+import com.dappunq.TestUtils;
 import com.dappunq.persistence.entities.LeagueEntity;
 import com.dappunq.persistence.LeagueRepository;
 import com.dappunq.persistence.entities.PlayerEntity;
@@ -37,6 +38,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @Testcontainers
 class QuoteRecalculateE2ETest {
+
+    @Autowired
+    private TestUtils testUtils;
 
     @Container
 
@@ -76,6 +80,7 @@ class QuoteRecalculateE2ETest {
 
     @BeforeEach
     void setUp() {
+        testUtils.cleanDatabase();
         mockMvc = MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
         apiKey = apiKeyService.rotateScrapingApiKey();
     }

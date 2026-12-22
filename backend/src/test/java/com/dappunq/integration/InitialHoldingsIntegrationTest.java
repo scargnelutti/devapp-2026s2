@@ -1,5 +1,6 @@
 package com.dappunq.integration;
 
+import com.dappunq.TestUtils;
 import com.dappunq.model.valuation.ValuationDomainException;
 import com.dappunq.persistence.entities.HoldingEntity;
 import com.dappunq.persistence.HoldingRepository;
@@ -34,6 +35,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 @SpringBootTest
 @Testcontainers
 class InitialHoldingsIntegrationTest {
+
+    @Autowired
+    private TestUtils testUtils;
 
     @Container
 
@@ -76,13 +80,15 @@ class InitialHoldingsIntegrationTest {
 
     @BeforeEach
     void setUp() {
-        holdingRepository.deleteAll();
-        valuationRepository.deleteAll();
-        strategyConfigRepository.deleteAll();
-        playerRepository.deleteAll();
-        teamRepository.deleteAll();
-        leagueRepository.deleteAll();
-        userRepository.deleteAll();
+        testUtils.cleanDatabase();
+        // TODO: cleanDatabase() especializado?
+        //        holdingRepository.deleteAll();
+//        valuationRepository.deleteAll();
+//        strategyConfigRepository.deleteAll();
+//        playerRepository.deleteAll();
+//        teamRepository.deleteAll();
+//        leagueRepository.deleteAll();
+//        userRepository.deleteAll();
 
         user = userRepository.save(new UserEntity("test_user_holding", "holdings@example.com", "pass"));
         TeamEntity team = teamRepository.save(new TeamEntity(1L, "Team Test"));

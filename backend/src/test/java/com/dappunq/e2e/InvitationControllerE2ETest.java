@@ -1,5 +1,6 @@
 package com.dappunq.e2e;
 
+import com.dappunq.TestUtils;
 import com.dappunq.adapter.InvitationMailSender;
 import com.dappunq.model.EmailNormalizer;
 import com.dappunq.security.JwtService;
@@ -33,6 +34,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @Testcontainers
 class InvitationControllerE2ETest {
+    @Autowired
+    private TestUtils testUtils;
+
     @Container
     static PostgreSQLContainer<?> postgres =
             new PostgreSQLContainer<>(POSTGRES_IMAGE);
@@ -67,6 +71,7 @@ class InvitationControllerE2ETest {
 
     @BeforeEach
     void setUp() {
+        testUtils.cleanDatabase();
         mockMvc = MockMvcBuilders.webAppContextSetup(context).build();
     }
 

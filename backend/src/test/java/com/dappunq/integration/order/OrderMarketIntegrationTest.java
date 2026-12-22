@@ -1,5 +1,6 @@
 package com.dappunq.integration.order;
 
+import com.dappunq.TestUtils;
 import com.dappunq.adapter.InvitationMailSender;
 import com.dappunq.model.valuation.Metric;
 import com.dappunq.dto.order.CrearOrdenRequest;
@@ -66,6 +67,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @SpringBootTest
 @Testcontainers
 class OrderMarketIntegrationTest {
+    @Autowired
+    private TestUtils testUtils;
+
     @Container
     static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>(POSTGRES_IMAGE);
 
@@ -107,17 +111,20 @@ class OrderMarketIntegrationTest {
 
     @BeforeEach
     void setUp() {
-        clean();
+        testUtils.cleanDatabase();
+//        TODO: ver si hacer un cleanDatabase() especializado
+//        clean();
         buyer = userWithStrategy("buyer");
         seller = userWithStrategy("seller");
         player = createPlayer();
         holdings.save(new HoldingEntity(seller, player, 10, new BigDecimal("5.00")));
     }
 
-    @AfterEach
-    void cleanUp() {
-        clean();
-    }
+    // TODO: creo que debe ser borrado
+//    @AfterEach
+//    void cleanUp() {
+//        clean();
+//    }
 
     @Test
     void compraYVentaReservanLiquidarCreditosTokensYValuanTenenciaNueva() {

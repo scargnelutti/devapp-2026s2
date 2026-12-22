@@ -1,5 +1,6 @@
 package com.dappunq.integration;
 
+import com.dappunq.TestUtils;
 import com.dappunq.model.valuation.Holding;
 import com.dappunq.model.valuation.Metric;
 import com.dappunq.model.valuation.StrategyStatus;
@@ -45,8 +46,9 @@ import static org.junit.jupiter.api.Assertions.*;
 @Testcontainers
 class HoldingsValuationServiceTest {
 
-    @Container
+    @Autowired private TestUtils testUtils;
 
+    @Container
     static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>(POSTGRES_IMAGE);
 
     @Autowired private HoldingsValuationService service;
@@ -75,7 +77,9 @@ class HoldingsValuationServiceTest {
 
     @BeforeEach
     void setUp() {
-        clean();
+        testUtils.cleanDatabase();
+        // TODO: ver si hacer un cleanDatabase() especializado
+//        clean();
         user = userWithStrategy("holdings_owner");
         otherUser = userWithStrategy("other_owner");
         emptyUser = userWithStrategy("empty_owner");
@@ -91,10 +95,11 @@ class HoldingsValuationServiceTest {
         holdings.save(new HoldingEntity(otherUser, firstPlayer, 7, new BigDecimal("5.00")));
     }
 
-    @AfterEach
-    void tearDown() {
-        clean();
-    }
+    // TODO: creo que se puede borrar
+//    @AfterEach
+//    void tearDown() {
+//        clean();
+//    }
 
     @Test
     void list() {

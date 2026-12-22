@@ -1,5 +1,6 @@
 package com.dappunq.e2e;
 
+import com.dappunq.TestUtils;
 import com.dappunq.persistence.JpaUserEntityRepository;
 import com.dappunq.persistence.StrategyConfigRepository;
 import com.dappunq.persistence.entities.UserEntity;
@@ -35,6 +36,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @Testcontainers
 class StrategyControllerE2ETest {
 
+    @Autowired
+    private TestUtils testUtils;
+
     @Container
 
     static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>(POSTGRES_IMAGE);
@@ -64,9 +68,11 @@ class StrategyControllerE2ETest {
 
     @BeforeEach
     void setUp() {
+        testUtils.cleanDatabase();
         mockMvc = MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
-        strategyConfigRepository.deleteAll();
-        userRepository.deleteAll();
+//        TODO: ver si hacer un cleanDatabase() especializado
+//        strategyConfigRepository.deleteAll();
+//        userRepository.deleteAll();
 
         user = userRepository.save(new UserEntity("e2e_user", "e2e-user@example.com", passwordEncoder.encode("secret")));
     }

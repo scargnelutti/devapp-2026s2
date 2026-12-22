@@ -1,5 +1,6 @@
 package com.dappunq.integration;
 
+import com.dappunq.TestUtils;
 import com.dappunq.model.valuation.Metric;
 import com.dappunq.model.valuation.ExecutionType;
 import com.dappunq.model.valuation.RecalculationSummary;
@@ -50,6 +51,9 @@ import static org.mockito.Mockito.doNothing;
 @Testcontainers
 class WeeklyValuationIntegrationTest {
 
+    @Autowired
+    private TestUtils testUtils;
+
     @Container
 
     static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>(POSTGRES_IMAGE);
@@ -98,6 +102,7 @@ class WeeklyValuationIntegrationTest {
 
     @BeforeEach
     void setUp() {
+        testUtils.cleanDatabase();
         valuationRepository.deleteAll();
         holdingRepository.deleteAll();
         strategyConfigRepository.deleteAll();

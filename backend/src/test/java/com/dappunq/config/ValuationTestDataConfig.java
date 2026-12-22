@@ -6,6 +6,7 @@ import java.math.BigDecimal;
 import java.util.Map;
 
 @TestConfiguration
+// TODO: me parece que se puede borrar esto
 public class ValuationTestDataConfig {
     public static final int TOKENS_INICIALES = 100;
     public static final BigDecimal VALOR_INICIAL = BigDecimal.ZERO.setScale(2);

@@ -1,5 +1,6 @@
 package com.dappunq.e2e;
 
+import com.dappunq.TestUtils;
 import com.dappunq.model.valuation.Metric;
 import com.dappunq.model.User;
 import com.dappunq.model.valuation.ExecutionType;
@@ -45,6 +46,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @Testcontainers
 class HoldingsInvariantE2ETest {
+    @Autowired
+    private TestUtils testUtils;
+
 
     @Container
 
@@ -104,15 +108,17 @@ class HoldingsInvariantE2ETest {
 
     @BeforeEach
     void setUp() {
+        testUtils.cleanDatabase();
         mockMvc = MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
 
-        valuationRepository.deleteAll();
-        holdingRepository.deleteAll();
-        strategyConfigRepository.deleteAll();
-        playerRepository.deleteAll();
-        teamRepository.deleteAll();
-        leagueRepository.deleteAll();
-        userRepository.deleteAll();
+        // TODO: ver si hacer un cleanDatabase() especializado
+//        valuationRepository.deleteAll();
+//        holdingRepository.deleteAll();
+//        strategyConfigRepository.deleteAll();
+//        playerRepository.deleteAll();
+//        teamRepository.deleteAll();
+//        leagueRepository.deleteAll();
+//        userRepository.deleteAll();
 
         doNothing().when(scrapingService).scrape(anyInt());
 

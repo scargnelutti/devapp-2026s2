@@ -1,5 +1,6 @@
 package com.dappunq.integration;
 
+import com.dappunq.TestUtils;
 import com.dappunq.model.valuation.Metric;
 import com.dappunq.model.valuation.StrategyConfig;
 import com.dappunq.model.valuation.StrategyState;
@@ -33,8 +34,10 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 @Testcontainers
 class PendingStrategyIntegrationTest {
 
-    @Container
+    @Autowired
+    private TestUtils testUtils;
 
+    @Container
     static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>(POSTGRES_IMAGE);
 
     @DynamicPropertySource
@@ -58,8 +61,10 @@ class PendingStrategyIntegrationTest {
 
     @BeforeEach
     void setUp() {
-        strategyConfigRepository.deleteAll();
-        userRepository.deleteAll();
+        testUtils.cleanDatabase();
+        // TODO: cleanDatabase() especializado?
+//        strategyConfigRepository.deleteAll();
+//        userRepository.deleteAll();
 
         user = userRepository.save(new UserEntity("pending_user", "pending@example.com", "password123"));
     }
