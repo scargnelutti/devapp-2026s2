@@ -95,12 +95,6 @@ class HoldingsValuationServiceTest {
         holdings.save(new HoldingEntity(otherUser, firstPlayer, 7, new BigDecimal("5.00")));
     }
 
-    // TODO: creo que se puede borrar
-//    @AfterEach
-//    void tearDown() {
-//        clean();
-//    }
-
     @Test
     void list() {
         List<Holding> result = service.list(user.getId());
