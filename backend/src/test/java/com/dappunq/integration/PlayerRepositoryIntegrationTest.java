@@ -22,7 +22,6 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 
 import static com.dappunq.config.TestcontainersConfig.POSTGRES_IMAGE;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @SpringBootTest
 @Testcontainers
@@ -71,7 +70,7 @@ class PlayerRepositoryIntegrationTest {
         var pagina = players.findAll(PlayerRepository.conFiltros(filtros),
                 PageRequest.of(0, 1, Sort.by(Sort.Order.asc("name"), Sort.Order.asc("id"))));
 
-        assertTrue(pagina.getTotalElements() >= 1);
+        assertEquals(1, pagina.getTotalElements());
         assertEquals(1, pagina.getContent().size());
         assertEquals("Forward", pagina.getContent().getFirst().getPosition());
 

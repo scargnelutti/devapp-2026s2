@@ -35,9 +35,9 @@ import com.dappunq.service.order.CancelarOrdenService;
 import com.dappunq.service.order.ConsultarOrdenesService;
 import com.dappunq.service.order.CrearOrdenCompraService;
 import com.dappunq.service.order.CrearOrdenVentaService;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.DynamicPropertyRegistry;
@@ -53,10 +53,7 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
+import java.util.concurrent.*;
 
 import static com.dappunq.config.TestcontainersConfig.POSTGRES_IMAGE;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -119,12 +116,6 @@ class OrderMarketIntegrationTest {
         player = createPlayer();
         holdings.save(new HoldingEntity(seller, player, 10, new BigDecimal("5.00")));
     }
-
-    // TODO: creo que debe ser borrado
-//    @AfterEach
-//    void cleanUp() {
-//        clean();
-//    }
 
     @Test
     void compraYVentaReservanLiquidarCreditosTokensYValuanTenenciaNueva() {
@@ -217,6 +208,7 @@ class OrderMarketIntegrationTest {
     }
 
     @Test
+    @Timeout(value = 10, unit = TimeUnit.SECONDS)
     void soloUnaCompraConcurrenteConsumeLaVentaCompleta() throws Exception {
         UserEntity buyerTwo = userWithStrategy("buyer_two");
         crearVenta(request(seller, 2, "10.00", "0.00"));
@@ -232,8 +224,8 @@ class OrderMarketIntegrationTest {
                 return crearCompra(request(buyerTwo, 2, "10.00", "0.00"));
             });
             start.countDown();
-            first.get();
-            second.get();
+            first.get(5, TimeUnit.SECONDS);
+            second.get(5, TimeUnit.SECONDS);
         } finally {
             executor.shutdownNow();
         }
