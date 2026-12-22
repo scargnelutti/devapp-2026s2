@@ -30,12 +30,12 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-security'
     implementation 'org.springframework.boot:spring-boot-starter-validation'
     implementation 'org.springframework.boot:spring-boot-starter-mail'
-    implementation libs.spring.boot.starter.actuator
-    implementation libs.micrometer.registry.prometheus
+    implementation 'org.springframework.boot:spring-boot-starter-actuator'
+    implementation 'io.micrometer:micrometer-registry-prometheus'
     implementation 'org.springframework:spring-context-support'
-    implementation libs.spring.cache
-    implementation libs.cache.api
-    implementation variantOf(libs.ehcache) { classifier('jakarta') }
+    implementation 'org.springframework.boot:spring-boot-starter-cache'
+    implementation 'javax.cache:cache-api'
+    implementation 'org.ehcache:ehcache:3.11.1:jakarta'
     implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.1.1'
     implementation 'com.microsoft.playwright:playwright:1.58.0'
 
@@ -53,7 +53,7 @@ dependencies {
     testImplementation 'org.mockito:mockito-junit-jupiter'
     testImplementation 'org.testcontainers:junit-jupiter'
     testImplementation 'org.testcontainers:postgresql'
-    testImplementation libs.archunit.junit6
+    testImplementation 'com.tngtech.archunit:archunit-junit6:1.5.1'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
