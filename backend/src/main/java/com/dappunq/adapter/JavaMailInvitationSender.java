@@ -1,9 +1,9 @@
 package com.dappunq.adapter;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Component;
-import org.springframework.beans.factory.annotation.Value;
 
 @Component
 public class JavaMailInvitationSender implements InvitationMailSender {

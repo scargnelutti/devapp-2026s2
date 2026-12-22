@@ -3,9 +3,9 @@ package com.dappunq.service;
 import com.dappunq.dto.whoscored.PlayerStatDTO;
 import com.dappunq.dto.whoscored.PlayerStatisticsResponse;
 import com.dappunq.model.statistics.PlayerStatistics;
-import tools.jackson.core.JacksonException;
 import com.microsoft.playwright.*;
 import org.springframework.stereotype.Service;
+import tools.jackson.core.JacksonException;
 import tools.jackson.databind.json.JsonMapper;
 
 import java.util.List;

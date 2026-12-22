@@ -1,6 +1,7 @@
 package com.dappunq.persistence.entities;
 
-import com.dappunq.model.valuation.*;
+import com.dappunq.model.valuation.ExecutionType;
+import com.dappunq.model.valuation.StrategyType;
 import jakarta.persistence.*;
 
 import java.math.BigDecimal;

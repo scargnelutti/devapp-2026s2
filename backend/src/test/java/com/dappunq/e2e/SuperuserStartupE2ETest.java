@@ -1,13 +1,9 @@
 package com.dappunq.e2e;
 
-import com.dappunq.model.valuation.Metric;
 import com.dappunq.controller.HoldingControllerRest;
 import com.dappunq.controller.StrategyControllerRest;
 import com.dappunq.controller.mapper.ValuationDtoMapper;
-import com.dappunq.model.valuation.Holding;
-import com.dappunq.model.valuation.StrategyStatus;
-import com.dappunq.model.valuation.StrategyState;
-import com.dappunq.model.valuation.StrategyType;
+import com.dappunq.model.valuation.*;
 import com.dappunq.service.HoldingsValuationService;
 import com.dappunq.service.StrategyConfigurationServiceImpl;
 import com.dappunq.service.order.ConsultarOrdenesService;

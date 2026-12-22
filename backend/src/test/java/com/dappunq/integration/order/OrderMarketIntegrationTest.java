@@ -2,29 +2,16 @@ package com.dappunq.integration.order;
 
 import com.dappunq.TestUtils;
 import com.dappunq.adapter.InvitationMailSender;
-import com.dappunq.model.valuation.Metric;
 import com.dappunq.dto.order.CrearOrdenRequest;
 import com.dappunq.model.order.EstadoOrden;
 import com.dappunq.model.order.Orden;
-import com.dappunq.model.order.exception.OrdenException;
 import com.dappunq.model.order.TipoOperacionOrden;
+import com.dappunq.model.order.exception.OrdenException;
+import com.dappunq.model.valuation.Metric;
 import com.dappunq.model.valuation.StrategyStatus;
 import com.dappunq.model.valuation.StrategyType;
-import com.dappunq.persistence.ApiKeyRepository;
-import com.dappunq.persistence.entities.HoldingEntity;
-import com.dappunq.persistence.HoldingRepository;
-import com.dappunq.persistence.JpaUserEntityRepository;
-import com.dappunq.persistence.entities.LeagueEntity;
-import com.dappunq.persistence.LeagueRepository;
-import com.dappunq.persistence.entities.PlayerEntity;
-import com.dappunq.persistence.PlayerRepository;
-import com.dappunq.persistence.entities.StrategyConfigEntity;
-import com.dappunq.persistence.StrategyConfigRepository;
-import com.dappunq.persistence.entities.TeamEntity;
-import com.dappunq.persistence.TeamRepository;
-import com.dappunq.persistence.entities.UserEntity;
-import com.dappunq.persistence.ValuationRepository;
-import com.dappunq.persistence.ValuationPersistenceMapper;
+import com.dappunq.persistence.*;
+import com.dappunq.persistence.entities.*;
 import com.dappunq.persistence.invitacion.JpaInvitacionEntityRepository;
 import com.dappunq.persistence.order.JpaOrdenEntityRepository;
 import com.dappunq.persistence.order.OrdenEntity;
@@ -43,9 +30,9 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
+import org.testcontainers.postgresql.PostgreSQLContainer;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -56,10 +43,7 @@ import java.util.Objects;
 import java.util.concurrent.*;
 
 import static com.dappunq.config.TestcontainersConfig.POSTGRES_IMAGE;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest
 @Testcontainers

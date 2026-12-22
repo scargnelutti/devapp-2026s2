@@ -1,11 +1,11 @@
 package com.dappunq.e2e;
 
 import com.dappunq.controller.HoldingControllerRest;
-import com.dappunq.controller.mapper.ValuationDtoMapper;
 import com.dappunq.controller.QuoteControllerRest;
+import com.dappunq.controller.mapper.ValuationDtoMapper;
+import com.dappunq.model.valuation.ExecutionType;
 import com.dappunq.model.valuation.Holding;
 import com.dappunq.model.valuation.RecalculationSummary;
-import com.dappunq.model.valuation.ExecutionType;
 import com.dappunq.service.HoldingsValuationService;
 import com.dappunq.service.ScrapingService;
 import com.dappunq.service.WeeklyValuationService;

@@ -2,18 +2,8 @@ package com.dappunq.integration;
 
 import com.dappunq.TestUtils;
 import com.dappunq.model.valuation.ValuationDomainException;
-import com.dappunq.persistence.entities.HoldingEntity;
-import com.dappunq.persistence.HoldingRepository;
-import com.dappunq.persistence.JpaUserEntityRepository;
-import com.dappunq.persistence.entities.LeagueEntity;
-import com.dappunq.persistence.LeagueRepository;
-import com.dappunq.persistence.entities.PlayerEntity;
-import com.dappunq.persistence.PlayerRepository;
-import com.dappunq.persistence.StrategyConfigRepository;
-import com.dappunq.persistence.entities.TeamEntity;
-import com.dappunq.persistence.TeamRepository;
-import com.dappunq.persistence.entities.UserEntity;
-import com.dappunq.persistence.ValuationRepository;
+import com.dappunq.persistence.*;
+import com.dappunq.persistence.entities.*;
 import com.dappunq.service.SuperuserInitializationService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -22,9 +12,9 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
-import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
+import org.testcontainers.postgresql.PostgreSQLContainer;
 
 import java.math.BigDecimal;
 

@@ -1,14 +1,10 @@
 package com.dappunq.integration;
 
 import com.dappunq.TestUtils;
-import com.dappunq.model.valuation.Metric;
-import com.dappunq.model.valuation.StrategyConfig;
-import com.dappunq.model.valuation.StrategyState;
-import com.dappunq.model.valuation.StrategyStatus;
-import com.dappunq.model.valuation.StrategyType;
+import com.dappunq.model.valuation.*;
 import com.dappunq.persistence.JpaUserEntityRepository;
-import com.dappunq.persistence.entities.StrategyConfigEntity;
 import com.dappunq.persistence.StrategyConfigRepository;
+import com.dappunq.persistence.entities.StrategyConfigEntity;
 import com.dappunq.persistence.entities.UserEntity;
 import com.dappunq.service.StrategyConfigurationServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
@@ -17,9 +13,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
-import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
+import org.testcontainers.postgresql.PostgreSQLContainer;
 
 import java.math.BigDecimal;
 import java.util.EnumMap;

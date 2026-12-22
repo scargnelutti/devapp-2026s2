@@ -1,14 +1,14 @@
 package com.dappunq.service;
 
-import com.dappunq.model.valuation.StrategyStatus;
-import com.dappunq.model.valuation.StrategyType;
 import com.dappunq.model.valuation.ExecutionType;
 import com.dappunq.model.valuation.Metric;
+import com.dappunq.model.valuation.StrategyStatus;
+import com.dappunq.model.valuation.StrategyType;
 import com.dappunq.persistence.JpaUserEntityRepository;
-import com.dappunq.persistence.entities.StrategyConfigEntity;
 import com.dappunq.persistence.StrategyConfigRepository;
-import com.dappunq.persistence.entities.UserEntity;
 import com.dappunq.persistence.ValuationPersistenceMapper;
+import com.dappunq.persistence.entities.StrategyConfigEntity;
+import com.dappunq.persistence.entities.UserEntity;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;

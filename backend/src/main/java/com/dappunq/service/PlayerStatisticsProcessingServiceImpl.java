@@ -1,20 +1,16 @@
 package com.dappunq.service;
 
 import com.dappunq.model.statistics.PlayerStatistics;
-import com.dappunq.persistence.entities.LeagueEntity;
 import com.dappunq.persistence.LeagueRepository;
-import com.dappunq.persistence.entities.PlayerEntity;
 import com.dappunq.persistence.PlayerRepository;
-import com.dappunq.persistence.entities.TeamEntity;
 import com.dappunq.persistence.TeamRepository;
+import com.dappunq.persistence.entities.LeagueEntity;
+import com.dappunq.persistence.entities.PlayerEntity;
+import com.dappunq.persistence.entities.TeamEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service

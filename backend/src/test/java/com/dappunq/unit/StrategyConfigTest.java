@@ -1,9 +1,17 @@
 package com.dappunq.unit;
 
-import com.dappunq.model.valuation.*;
+import com.dappunq.model.valuation.Metric;
+import com.dappunq.model.valuation.StrategyConfig;
+import com.dappunq.model.valuation.StrategyType;
+import com.dappunq.model.valuation.ValuationDomainException;
 import org.junit.jupiter.api.Test;
-import java.math.*; import java.util.*;
-import static org.junit.jupiter.api.Assertions.*;
+
+import java.math.BigDecimal;
+import java.util.EnumMap;
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class StrategyConfigTest {
 

@@ -1,6 +1,7 @@
 package com.dappunq.service;
 
-import com.dappunq.persistence.*;
+import com.dappunq.persistence.HoldingRepository;
+import com.dappunq.persistence.PlayerRepository;
 import com.dappunq.persistence.entities.HoldingEntity;
 import com.dappunq.persistence.entities.PlayerEntity;
 import com.dappunq.persistence.entities.UserEntity;

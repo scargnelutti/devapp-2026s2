@@ -1,14 +1,14 @@
 package com.dappunq.e2e;
 
 import com.dappunq.TestUtils;
-import com.dappunq.persistence.entities.LeagueEntity;
+import com.dappunq.persistence.ApiKeyRepository;
 import com.dappunq.persistence.LeagueRepository;
-import com.dappunq.persistence.entities.PlayerEntity;
 import com.dappunq.persistence.PlayerRepository;
-import com.dappunq.persistence.entities.TeamEntity;
 import com.dappunq.persistence.TeamRepository;
 import com.dappunq.persistence.entities.ApiKeyEntity;
-import com.dappunq.persistence.ApiKeyRepository;
+import com.dappunq.persistence.entities.LeagueEntity;
+import com.dappunq.persistence.entities.PlayerEntity;
+import com.dappunq.persistence.entities.TeamEntity;
 import com.dappunq.service.ApiKeyService;
 import com.dappunq.service.ScrapingService;
 import org.junit.jupiter.api.BeforeEach;
@@ -21,15 +21,13 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
-import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
+import org.testcontainers.postgresql.PostgreSQLContainer;
 
 import static com.dappunq.config.TestcontainersConfig.POSTGRES_IMAGE;
 import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.Mockito.doNothing;
-import static org.mockito.Mockito.doThrow;
-import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.*;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;

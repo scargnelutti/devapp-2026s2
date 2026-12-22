@@ -1,11 +1,6 @@
 package com.dappunq.service;
 
-import com.dappunq.model.valuation.Metric;
-import com.dappunq.model.valuation.ExecutionType;
-import com.dappunq.model.valuation.RecalculationSummary;
-import com.dappunq.model.valuation.StrategyStatus;
-import com.dappunq.model.valuation.StrategyType;
-import com.dappunq.model.valuation.ValuationDomainException;
+import com.dappunq.model.valuation.*;
 import com.dappunq.persistence.*;
 import com.dappunq.persistence.entities.*;
 import org.junit.jupiter.api.BeforeEach;
@@ -23,12 +18,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.argThat;
-import static org.mockito.Mockito.doThrow;
-import static org.mockito.Mockito.inOrder;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class WeeklyValuationServiceTest {

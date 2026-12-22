@@ -1,16 +1,16 @@
 package com.dappunq.e2e;
 
 import com.dappunq.TestUtils;
-import com.dappunq.model.valuation.Metric;
 import com.dappunq.model.User;
 import com.dappunq.model.valuation.ExecutionType;
+import com.dappunq.model.valuation.Metric;
 import com.dappunq.model.valuation.StrategyStatus;
 import com.dappunq.model.valuation.StrategyType;
 import com.dappunq.persistence.*;
 import com.dappunq.persistence.entities.*;
-import com.dappunq.service.ApiKeyService;
 import com.dappunq.security.JwtService;
 import com.dappunq.security.UserPrincipal;
+import com.dappunq.service.ApiKeyService;
 import com.dappunq.service.ScrapingService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -24,9 +24,9 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
-import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
+import org.testcontainers.postgresql.PostgreSQLContainer;
 
 import java.math.BigDecimal;
 import java.time.Instant;

@@ -2,10 +2,10 @@ package com.dappunq.integration;
 
 import com.dappunq.model.User;
 import com.dappunq.persistence.JpaUserEntityRepository;
-import com.dappunq.persistence.entities.UserEntity;
 import com.dappunq.persistence.UserMapper;
 import com.dappunq.persistence.UserRepository;
 import com.dappunq.persistence.UserRepositoryImpl;
+import com.dappunq.persistence.entities.UserEntity;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -15,9 +15,9 @@ import org.springframework.context.annotation.Import;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
-import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
+import org.testcontainers.postgresql.PostgreSQLContainer;
 
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;

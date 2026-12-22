@@ -4,10 +4,10 @@ import com.dappunq.model.valuation.Metric;
 import com.dappunq.model.valuation.StrategyStatus;
 import com.dappunq.model.valuation.StrategyType;
 import com.dappunq.persistence.JpaUserEntityRepository;
-import com.dappunq.persistence.entities.StrategyConfigEntity;
 import com.dappunq.persistence.StrategyConfigRepository;
-import com.dappunq.persistence.entities.UserEntity;
 import com.dappunq.persistence.ValuationPersistenceMapper;
+import com.dappunq.persistence.entities.StrategyConfigEntity;
+import com.dappunq.persistence.entities.UserEntity;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -22,10 +22,7 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.when;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.inOrder;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class SuperuserInitializationServiceTest {

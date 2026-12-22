@@ -5,19 +5,8 @@ import com.dappunq.model.valuation.Holding;
 import com.dappunq.model.valuation.Metric;
 import com.dappunq.model.valuation.StrategyStatus;
 import com.dappunq.model.valuation.StrategyType;
-import com.dappunq.persistence.HoldingRepository;
-import com.dappunq.persistence.JpaUserEntityRepository;
-import com.dappunq.persistence.LeagueRepository;
-import com.dappunq.persistence.PlayerRepository;
-import com.dappunq.persistence.StrategyConfigRepository;
-import com.dappunq.persistence.TeamRepository;
-import com.dappunq.persistence.ValuationPersistenceMapper;
-import com.dappunq.persistence.entities.HoldingEntity;
-import com.dappunq.persistence.entities.LeagueEntity;
-import com.dappunq.persistence.entities.PlayerEntity;
-import com.dappunq.persistence.entities.StrategyConfigEntity;
-import com.dappunq.persistence.entities.TeamEntity;
-import com.dappunq.persistence.entities.UserEntity;
+import com.dappunq.persistence.*;
+import com.dappunq.persistence.entities.*;
 import com.dappunq.service.AuthService;
 import com.dappunq.service.HoldingsValuationService;
 import org.junit.jupiter.api.BeforeEach;
@@ -26,9 +15,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
-import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
+import org.testcontainers.postgresql.PostgreSQLContainer;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -39,7 +28,8 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import static com.dappunq.config.TestcontainersConfig.POSTGRES_IMAGE;
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @SpringBootTest
 @Testcontainers

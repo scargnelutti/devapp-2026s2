@@ -1,7 +1,7 @@
 package com.dappunq.dto.valuation;
 
-import com.dappunq.model.valuation.StrategyConfig;
 import com.dappunq.model.valuation.Metric;
+import com.dappunq.model.valuation.StrategyConfig;
 import com.dappunq.model.valuation.StrategyType;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotEmpty;

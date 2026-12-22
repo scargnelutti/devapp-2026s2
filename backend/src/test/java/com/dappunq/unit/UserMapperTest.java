@@ -2,8 +2,8 @@ package com.dappunq.unit;
 
 import com.dappunq.exception.InvalidUserDataException;
 import com.dappunq.model.User;
-import com.dappunq.persistence.entities.UserEntity;
 import com.dappunq.persistence.UserMapper;
+import com.dappunq.persistence.entities.UserEntity;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;

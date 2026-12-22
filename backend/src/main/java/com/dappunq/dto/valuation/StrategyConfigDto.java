@@ -1,7 +1,8 @@
 package com.dappunq.dto.valuation;
 
-import com.dappunq.model.valuation.StrategyType;
 import com.dappunq.model.valuation.Metric;
+import com.dappunq.model.valuation.StrategyType;
+
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.Map;

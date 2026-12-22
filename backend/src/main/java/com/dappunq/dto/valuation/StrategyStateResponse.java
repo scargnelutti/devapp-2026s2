@@ -1,8 +1,8 @@
 package com.dappunq.dto.valuation;
 
+import com.dappunq.model.valuation.Metric;
 import com.dappunq.model.valuation.StrategyStatus;
 import com.dappunq.model.valuation.StrategyType;
-import com.dappunq.model.valuation.Metric;
 import com.fasterxml.jackson.annotation.JsonInclude;
 
 import java.math.BigDecimal;

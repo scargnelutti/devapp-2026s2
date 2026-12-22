@@ -3,9 +3,9 @@ package com.dappunq.service;
 import com.dappunq.dto.PlayerResponse;
 import com.dappunq.exception.InvalidPlayerIdException;
 import com.dappunq.model.catalogo.FiltrosCatalogo;
+import com.dappunq.persistence.PlayerRepository;
 import com.dappunq.persistence.entities.LeagueEntity;
 import com.dappunq.persistence.entities.PlayerEntity;
-import com.dappunq.persistence.PlayerRepository;
 import com.dappunq.persistence.entities.TeamEntity;
 import org.junit.jupiter.api.Test;
 import org.springframework.data.domain.PageImpl;
@@ -14,15 +14,9 @@ import org.springframework.data.jpa.domain.Specification;
 
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
 
 class PlayerServiceImplTest {
     @Test
