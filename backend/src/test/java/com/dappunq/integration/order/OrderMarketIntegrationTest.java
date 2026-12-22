@@ -1,5 +1,6 @@
 package com.dappunq.integration.order;
 
+import com.dappunq.TestUtils;
 import com.dappunq.adapter.InvitationMailSender;
 import com.dappunq.model.valuation.Metric;
 import com.dappunq.dto.order.CrearOrdenRequest;
@@ -34,15 +35,17 @@ import com.dappunq.service.order.CancelarOrdenService;
 import com.dappunq.service.order.ConsultarOrdenesService;
 import com.dappunq.service.order.CrearOrdenCompraService;
 import com.dappunq.service.order.CrearOrdenVentaService;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -50,10 +53,7 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
+import java.util.concurrent.*;
 
 import static com.dappunq.config.TestcontainersConfig.POSTGRES_IMAGE;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -62,12 +62,16 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @SpringBootTest
+@Testcontainers
 class OrderMarketIntegrationTest {
+    @Autowired
+    private TestUtils testUtils;
+
+    @Container
     static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>(POSTGRES_IMAGE);
 
     @DynamicPropertySource
     static void properties(DynamicPropertyRegistry registry) {
-        postgres.start();
         registry.add("spring.datasource.url", postgres::getJdbcUrl);
         registry.add("spring.datasource.username", postgres::getUsername);
         registry.add("spring.datasource.password", postgres::getPassword);
@@ -104,16 +108,13 @@ class OrderMarketIntegrationTest {
 
     @BeforeEach
     void setUp() {
-        clean();
+        testUtils.cleanDatabase();
+//        TODO: ver si hacer un cleanDatabase() especializado
+//        clean();
         buyer = userWithStrategy("buyer");
         seller = userWithStrategy("seller");
         player = createPlayer();
         holdings.save(new HoldingEntity(seller, player, 10, new BigDecimal("5.00")));
-    }
-
-    @AfterEach
-    void cleanUp() {
-        clean();
     }
 
     @Test
@@ -207,25 +208,39 @@ class OrderMarketIntegrationTest {
     }
 
     @Test
+    @Timeout(value = 10, unit = TimeUnit.SECONDS)
     void soloUnaCompraConcurrenteConsumeLaVentaCompleta() throws Exception {
         UserEntity buyerTwo = userWithStrategy("buyer_two");
         crearVenta(request(seller, 2, "10.00", "0.00"));
         CountDownLatch start = new CountDownLatch(1);
         ExecutorService executor = Executors.newFixedThreadPool(2);
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
+        Future<?> first = null;
+        Future<?> second = null;
+        boolean workersCompleted = false;
         try {
-            Future<?> first = executor.submit(() -> {
-                await(start);
+            first = executor.submit(() -> {
+                await(start, deadline);
                 return crearCompra(request(buyer, 2, "10.00", "0.00"));
             });
-            Future<?> second = executor.submit(() -> {
-                await(start);
+            second = executor.submit(() -> {
+                await(start, deadline);
                 return crearCompra(request(buyerTwo, 2, "10.00", "0.00"));
             });
             start.countDown();
-            first.get();
-            second.get();
+            first.get(remainingNanos(deadline), TimeUnit.NANOSECONDS);
+            second.get(remainingNanos(deadline), TimeUnit.NANOSECONDS);
+            workersCompleted = true;
         } finally {
-            executor.shutdownNow();
+            if (!workersCompleted) {
+                if (first != null) {
+                    first.cancel(true);
+                }
+                if (second != null) {
+                    second.cancel(true);
+                }
+            }
+            stopExecutor(executor, workersCompleted);
         }
 
         List<OrdenEntity> saved = orders.findAll();
@@ -391,12 +406,40 @@ class OrderMarketIntegrationTest {
         invitationRepository.deleteAll();
     }
 
-    private static void await(CountDownLatch latch) {
+    private static void await(CountDownLatch latch, long deadline)
+            throws InterruptedException, TimeoutException {
+        if (!latch.await(remainingNanos(deadline), TimeUnit.NANOSECONDS)) {
+            throw new TimeoutException("Timed out waiting to start concurrent order requests");
+        }
+    }
+
+    private static long remainingNanos(long deadline) throws TimeoutException {
+        long remaining = deadline - System.nanoTime();
+        if (remaining <= 0) {
+            throw new TimeoutException("Timed out waiting for concurrent order requests");
+        }
+        return remaining;
+    }
+
+    private static void stopExecutor(ExecutorService executor, boolean workersCompleted)
+            throws InterruptedException {
+        if (workersCompleted) {
+            executor.shutdown();
+        } else {
+            executor.shutdownNow();
+        }
+
         try {
-            latch.await();
+            if (!executor.awaitTermination(1, TimeUnit.SECONDS)) {
+                executor.shutdownNow();
+                if (!executor.awaitTermination(1, TimeUnit.SECONDS)) {
+                    throw new IllegalStateException("Concurrent order worker threads did not terminate");
+                }
+            }
         } catch (InterruptedException exception) {
+            executor.shutdownNow();
             Thread.currentThread().interrupt();
-            throw new IllegalStateException("Interrumpido mientras se iniciaba la operación concurrente", exception);
+            throw exception;
         }
     }
 }

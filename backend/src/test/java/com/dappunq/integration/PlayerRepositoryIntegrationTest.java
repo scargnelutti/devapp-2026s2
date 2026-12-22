@@ -1,5 +1,6 @@
 package com.dappunq.integration;
 
+import com.dappunq.TestUtils;
 import com.dappunq.model.catalogo.FiltrosCatalogo;
 import com.dappunq.persistence.LeagueRepository;
 import com.dappunq.persistence.PlayerRepository;
@@ -7,6 +8,7 @@ import com.dappunq.persistence.TeamRepository;
 import com.dappunq.persistence.entities.LeagueEntity;
 import com.dappunq.persistence.entities.PlayerEntity;
 import com.dappunq.persistence.entities.TeamEntity;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -15,18 +17,20 @@ import org.springframework.data.domain.Sort;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
 
 import static com.dappunq.config.TestcontainersConfig.POSTGRES_IMAGE;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @SpringBootTest
+@Testcontainers
 class PlayerRepositoryIntegrationTest {
+    @Container
     static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>(POSTGRES_IMAGE);
 
     @DynamicPropertySource
     static void properties(DynamicPropertyRegistry registry) {
-        postgres.start();
         registry.add("spring.datasource.url", postgres::getJdbcUrl);
         registry.add("spring.datasource.username", postgres::getUsername);
         registry.add("spring.datasource.password", postgres::getPassword);
@@ -36,31 +40,32 @@ class PlayerRepositoryIntegrationTest {
     @Autowired PlayerRepository players;
     @Autowired LeagueRepository leagues;
     @Autowired TeamRepository teams;
+    @Autowired TestUtils testUtils;
+
+    @BeforeEach
+    void setUp() {
+        testUtils.deletePlayerData();
+    }
 
     @Test
     void cuentaFiltraPaginaYDesempataPorId() {
-        var liga = leagues.findByExternalId(902L).orElseGet(() ->
-                leagues.save(new LeagueEntity(902L, "Liga Paginada", "Argentina")));
-        var equipoA = teams.findByExternalId(801L).orElseGet(() ->
-                teams.save(new TeamEntity(801L, "Equipo A")));
-        var equipoB = teams.findByExternalId(802L).orElseGet(() ->
-                teams.save(new TeamEntity(802L, "Equipo B")));
-
-        var uno = players.findByExternalId(7001L).orElseGet(() ->
-                players.save(new PlayerEntity(7001L, "Ana", equipoA, liga, null, null, null,
-                        "Forward", null, null, null, null, null, null, null, null, null, null)));
-        var dos = players.findByExternalId(7002L).orElseGet(() ->
-                players.save(new PlayerEntity(7002L, "Ana", equipoB, liga, null, null, null,
-                        "Midfielder", null, null, null, null, null, null, null, null, null, null)));
-
-        uno.setId(uno.getId());
-        dos.setId(dos.getId());
+        var liga = leagues.save(new LeagueEntity(902L, "Liga Paginada", "Argentina"));
+        var equipoA = teams.save(new TeamEntity(801L, "Equipo A"));
+        var equipoB = teams.save(new TeamEntity(802L, "Equipo B"));
+        players.save(new PlayerEntity(7001L, "Ana", equipoA, liga,
+            null, null, null,
+            "Forward", null, null, null, null, null,
+            null, null, null, null, null));
+        players.save(new PlayerEntity(7002L, "Ana", equipoB, liga,
+            null, null, null, "Midfielder", null, null,
+            null, null, null, null, null,
+            null, null, null));
 
         var filtros = new FiltrosCatalogo(902L, null, " forward ", 1, 1);
         var pagina = players.findAll(PlayerRepository.conFiltros(filtros),
                 PageRequest.of(0, 1, Sort.by(Sort.Order.asc("name"), Sort.Order.asc("id"))));
 
-        assertTrue(pagina.getTotalElements() >= 1);
+        assertEquals(1, pagina.getTotalElements());
         assertEquals(1, pagina.getContent().size());
         assertEquals("Forward", pagina.getContent().getFirst().getPosition());
 

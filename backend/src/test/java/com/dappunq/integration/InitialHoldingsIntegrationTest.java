@@ -1,5 +1,6 @@
 package com.dappunq.integration;
 
+import com.dappunq.TestUtils;
 import com.dappunq.model.valuation.ValuationDomainException;
 import com.dappunq.persistence.entities.HoldingEntity;
 import com.dappunq.persistence.HoldingRepository;
@@ -22,6 +23,8 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.math.BigDecimal;
 
@@ -30,13 +33,18 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 @SpringBootTest
+@Testcontainers
 class InitialHoldingsIntegrationTest {
+
+    @Autowired
+    private TestUtils testUtils;
+
+    @Container
 
     static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>(POSTGRES_IMAGE);
 
     @DynamicPropertySource
     static void properties(DynamicPropertyRegistry registry) {
-        postgres.start();
         registry.add("spring.datasource.url", postgres::getJdbcUrl);
         registry.add("spring.datasource.username", postgres::getUsername);
         registry.add("spring.datasource.password", postgres::getPassword);
@@ -72,13 +80,15 @@ class InitialHoldingsIntegrationTest {
 
     @BeforeEach
     void setUp() {
-        holdingRepository.deleteAll();
-        valuationRepository.deleteAll();
-        strategyConfigRepository.deleteAll();
-        playerRepository.deleteAll();
-        teamRepository.deleteAll();
-        leagueRepository.deleteAll();
-        userRepository.deleteAll();
+        testUtils.cleanDatabase();
+        // TODO: cleanDatabase() especializado?
+        //        holdingRepository.deleteAll();
+//        valuationRepository.deleteAll();
+//        strategyConfigRepository.deleteAll();
+//        playerRepository.deleteAll();
+//        teamRepository.deleteAll();
+//        leagueRepository.deleteAll();
+//        userRepository.deleteAll();
 
         user = userRepository.save(new UserEntity("test_user_holding", "holdings@example.com", "pass"));
         TeamEntity team = teamRepository.save(new TeamEntity(1L, "Team Test"));

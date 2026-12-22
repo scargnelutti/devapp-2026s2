@@ -1,5 +1,6 @@
 package com.dappunq.integration;
 
+import com.dappunq.TestUtils;
 import com.dappunq.adapter.InvitationMailSender;
 import com.dappunq.exception.UserNotFoundException;
 import com.dappunq.model.User;
@@ -20,14 +21,17 @@ import com.dappunq.persistence.UserRepository;
 import com.dappunq.persistence.invitacion.InvitationRepository;
 import com.dappunq.persistence.order.OrdenRepository;
 import com.dappunq.service.InvitacionService;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.transaction.annotation.Transactional;
 import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -41,13 +45,16 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
 @SpringBootTest
-@Transactional
+@Testcontainers
 class InvitacionServiceIntegrationTest {
+    @Autowired
+    private TestUtils testUtils;
+
+    @Container
     static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>(POSTGRES_IMAGE);
 
     @DynamicPropertySource
     static void properties(DynamicPropertyRegistry registry) {
-        postgres.start();
         registry.add("spring.datasource.url", postgres::getJdbcUrl);
         registry.add("spring.datasource.username", postgres::getUsername);
         registry.add("spring.datasource.password", postgres::getPassword);
@@ -75,8 +82,16 @@ class InvitacionServiceIntegrationTest {
     @Autowired
     private PlayerRepository players;
 
+    @Autowired
+    private JdbcClient jdbcClient;
+
     @MockitoBean
     private InvitationMailSender mailSender;
+
+    @BeforeEach
+    void setUp() {
+        testUtils.cleanDatabase();
+    }
 
     @Test
     void invitarNormalizaElCorreoYGuardaLaInvitacionComoEnviada() {
@@ -193,4 +208,5 @@ class InvitacionServiceIntegrationTest {
     private User createUser(String name) {
         return users.save(new User(name, name + "@example.com", "password-hash"));
     }
+
 }

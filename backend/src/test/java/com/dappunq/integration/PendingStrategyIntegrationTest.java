@@ -1,5 +1,6 @@
 package com.dappunq.integration;
 
+import com.dappunq.TestUtils;
 import com.dappunq.model.valuation.Metric;
 import com.dappunq.model.valuation.StrategyConfig;
 import com.dappunq.model.valuation.StrategyState;
@@ -17,6 +18,8 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.math.BigDecimal;
 import java.util.EnumMap;
@@ -28,13 +31,17 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 @SpringBootTest
+@Testcontainers
 class PendingStrategyIntegrationTest {
 
+    @Autowired
+    private TestUtils testUtils;
+
+    @Container
     static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>(POSTGRES_IMAGE);
 
     @DynamicPropertySource
     static void properties(DynamicPropertyRegistry registry) {
-        postgres.start();
         registry.add("spring.datasource.url", postgres::getJdbcUrl);
         registry.add("spring.datasource.username", postgres::getUsername);
         registry.add("spring.datasource.password", postgres::getPassword);
@@ -54,8 +61,10 @@ class PendingStrategyIntegrationTest {
 
     @BeforeEach
     void setUp() {
-        strategyConfigRepository.deleteAll();
-        userRepository.deleteAll();
+        testUtils.cleanDatabase();
+        // TODO: cleanDatabase() especializado?
+//        strategyConfigRepository.deleteAll();
+//        userRepository.deleteAll();
 
         user = userRepository.save(new UserEntity("pending_user", "pending@example.com", "password123"));
     }

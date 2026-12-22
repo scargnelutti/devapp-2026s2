@@ -1,5 +1,6 @@
 package com.dappunq.integration;
 
+import com.dappunq.TestUtils;
 import com.dappunq.model.valuation.Holding;
 import com.dappunq.model.valuation.Metric;
 import com.dappunq.model.valuation.StrategyStatus;
@@ -27,6 +28,8 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -40,8 +43,12 @@ import static com.dappunq.config.TestcontainersConfig.POSTGRES_IMAGE;
 import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest
+@Testcontainers
 class HoldingsValuationServiceTest {
 
+    @Autowired private TestUtils testUtils;
+
+    @Container
     static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>(POSTGRES_IMAGE);
 
     @Autowired private HoldingsValuationService service;
@@ -62,7 +69,6 @@ class HoldingsValuationServiceTest {
 
     @DynamicPropertySource
     static void properties(DynamicPropertyRegistry registry) {
-        postgres.start();
         registry.add("spring.datasource.url", postgres::getJdbcUrl);
         registry.add("spring.datasource.username", postgres::getUsername);
         registry.add("spring.datasource.password", postgres::getPassword);
@@ -71,7 +77,9 @@ class HoldingsValuationServiceTest {
 
     @BeforeEach
     void setUp() {
-        clean();
+        testUtils.cleanDatabase();
+        // TODO: ver si hacer un cleanDatabase() especializado
+//        clean();
         user = userWithStrategy("holdings_owner");
         otherUser = userWithStrategy("other_owner");
         emptyUser = userWithStrategy("empty_owner");
@@ -85,11 +93,6 @@ class HoldingsValuationServiceTest {
         holdings.save(new HoldingEntity(user, firstPlayer, 10, new BigDecimal("2.50")));
         holdings.save(new HoldingEntity(user, secondPlayer, 3, new BigDecimal("12.00")));
         holdings.save(new HoldingEntity(otherUser, firstPlayer, 7, new BigDecimal("5.00")));
-    }
-
-    @AfterEach
-    void tearDown() {
-        clean();
     }
 
     @Test

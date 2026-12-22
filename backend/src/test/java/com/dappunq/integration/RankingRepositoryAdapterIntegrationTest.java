@@ -1,5 +1,6 @@
 package com.dappunq.integration;
 
+import com.dappunq.TestUtils;
 import com.dappunq.adapter.RankingRepositoryAdapter;
 import com.dappunq.model.ranking.RankingFiltros;
 import com.dappunq.model.valuation.ExecutionType;
@@ -7,13 +8,16 @@ import com.dappunq.model.valuation.StrategyStatus;
 import com.dappunq.model.valuation.StrategyType;
 import com.dappunq.persistence.*;
 import com.dappunq.persistence.entities.*;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -22,12 +26,13 @@ import static com.dappunq.config.TestcontainersConfig.POSTGRES_IMAGE;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 @SpringBootTest
+@Testcontainers
 class RankingRepositoryAdapterIntegrationTest {
+    @Container
     static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>(POSTGRES_IMAGE);
 
     @DynamicPropertySource
     static void properties(DynamicPropertyRegistry registry) {
-        postgres.start();
         registry.add("spring.datasource.url", postgres::getJdbcUrl);
         registry.add("spring.datasource.username", postgres::getUsername);
         registry.add("spring.datasource.password", postgres::getPassword);
@@ -41,13 +46,16 @@ class RankingRepositoryAdapterIntegrationTest {
     @Autowired HoldingRepository holdings;
     @Autowired ValuationRepository valuations;
     @Autowired StrategyConfigRepository configurations;
-    @Autowired JdbcTemplate jdbcTemplate;
+    @Autowired JdbcClient jdbcClient;
+    @Autowired TestUtils testUtils;
+
+    @BeforeEach
+    void setUp() {
+        testUtils.cleanDatabase();
+    }
 
     @Test
     void consolidaVigentesAplicaFallbackFiltraYPagina() {
-        jdbcTemplate.update("DELETE FROM tenencias WHERE jugador_id IN (SELECT id FROM players WHERE external_id = 700)");
-        jdbcTemplate.update("DELETE FROM valuaciones WHERE jugador_id IN (SELECT id FROM players WHERE external_id = 700)");
-        jdbcTemplate.update("DELETE FROM players WHERE external_id = 700");
         var superusuario = users.findByNombreIgnoreCase("superuser")
             .orElseGet(() -> users.save(new UserEntity("superuser", "ranking-superuser@example.com", "hash")));
         var inversor = users.findByNombreIgnoreCase("ranking-inversor")
@@ -74,7 +82,7 @@ class RankingRepositoryAdapterIntegrationTest {
         valuations.save(new ValuationEntity(inversorB, jugador, BigDecimal.valueOf(11.00),
             StrategyType.ESTRATEGIA_B, ExecutionType.MANUAL));
 
-        var adapter = new RankingRepositoryAdapter(jdbcTemplate);
+        var adapter = new RankingRepositoryAdapter(jdbcClient);
         var pagina = adapter.buscar(new RankingFiltros("Premier League", "Arsenal", "Forward", 1, 20));
 
         assertEquals(1, pagina.total());

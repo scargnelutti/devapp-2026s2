@@ -4,17 +4,17 @@ import com.dappunq.model.ranking.RankingFiltros;
 import com.dappunq.model.ranking.RankingJugador;
 import com.dappunq.model.ranking.RankingPagina;
 import com.dappunq.persistence.RankingRepository;
-import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
 
 @Repository
 public class RankingRepositoryAdapter implements RankingRepository {
-    private final JdbcTemplate jdbcTemplate;
+    private final JdbcClient jdbcClient;
 
-    public RankingRepositoryAdapter(JdbcTemplate jdbcTemplate) {
-        this.jdbcTemplate = jdbcTemplate;
+    public RankingRepositoryAdapter(JdbcClient jdbcClient) {
+        this.jdbcClient = jdbcClient;
     }
 
     @Override
@@ -34,11 +34,10 @@ public class RankingRepositoryAdapter implements RankingRepository {
               AND (CAST(? AS VARCHAR) IS NULL OR LOWER(p.position) LIKE LOWER('%' || ? || '%'))
             """;
 
-        long total = jdbcTemplate.queryForObject(
-            countSql,
-            Long.class,
-            liga, liga, equipo, equipo, posicion, posicion
-        );
+        long total = jdbcClient.sql(countSql)
+            .params(liga, liga, equipo, equipo, posicion, posicion)
+            .query(Long.class)
+            .single();
 
         String sql = """
             WITH jugadores AS (
@@ -118,9 +117,9 @@ public class RankingRepositoryAdapter implements RankingRepository {
         int inicio = (filtros.pagina() - 1) * filtros.limite() + 1;
         int fin = inicio + filtros.limite() - 1;
 
-        List<RankingJugador> items = jdbcTemplate.query(
-            sql,
-            (rs, rowNum) -> new RankingJugador(
+        List<RankingJugador> items = jdbcClient.sql(sql)
+            .params(liga, liga, equipo, equipo, posicion, posicion, inicio, fin)
+            .query((rs, rowNum) -> new RankingJugador(
                 rs.getInt("posicion"),
                 rs.getLong("id"),
                 rs.getString("name"),
@@ -129,9 +128,8 @@ public class RankingRepositoryAdapter implements RankingRepository {
                 rs.getString("position"),
                 rs.getBigDecimal("valor"),
                 rs.getString("origen")
-            ),
-            liga, liga, equipo, equipo, posicion, posicion, inicio, fin
-        );
+            ))
+            .list();
 
         return new RankingPagina(items, total, filtros.pagina(), filtros.limite());
     }

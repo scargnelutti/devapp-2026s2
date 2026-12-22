@@ -47,6 +47,11 @@ public class AppCommandConfig {
 
     @Bean
     @Order(0)
+    @ConditionalOnProperty(
+            name = "app.superuser.initialization.enabled",
+            havingValue = "true",
+            matchIfMissing = true
+    )
     public ApplicationRunner initializeSuperuserCommand(SuperuserInitializationService service) {
         return _ -> service.initializeSuperuser();
     }

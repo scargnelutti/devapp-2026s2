@@ -1,13 +1,17 @@
 package com.dappunq.integration;
 
+import com.dappunq.TestUtils;
 import com.dappunq.persistence.*;
 import com.dappunq.persistence.entities.*;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.math.BigDecimal;
 
@@ -15,12 +19,13 @@ import static com.dappunq.config.TestcontainersConfig.POSTGRES_IMAGE;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 @SpringBootTest
+@Testcontainers
 class ValuationPersistenceIntegrationTest {
+    @Container
     static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>(POSTGRES_IMAGE);
 
     @DynamicPropertySource
     static void properties(DynamicPropertyRegistry registry) {
-        postgres.start();
         registry.add("spring.datasource.url", postgres::getJdbcUrl);
         registry.add("spring.datasource.username", postgres::getUsername);
         registry.add("spring.datasource.password", postgres::getPassword);
@@ -32,6 +37,12 @@ class ValuationPersistenceIntegrationTest {
     @Autowired PlayerRepository playerRepository;
     @Autowired TeamRepository teamRepository;
     @Autowired LeagueRepository leagueRepository;
+    @Autowired TestUtils testUtils;
+
+    @BeforeEach
+    void setUp() {
+        testUtils.cleanDatabase();
+    }
 
     @Test
     void persisteElValorAcumuladoYLoConservaEntreValuaciones() {

@@ -37,7 +37,7 @@ public class InvitacionServiceImpl implements InvitacionService {
         this.mailSender = mailSender;
     }
 
-    @Transactional
+    @Transactional(noRollbackFor = MailInvitacionException.class)
     public String invitar(Long invitadorId, String emailInvitado) {
         if (invitadorId == null || invitadorId <= 0) {
             throw new UserNotFoundException();

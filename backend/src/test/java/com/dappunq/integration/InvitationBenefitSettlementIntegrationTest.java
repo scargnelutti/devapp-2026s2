@@ -9,8 +9,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.time.LocalDateTime;
 
@@ -18,13 +21,14 @@ import static com.dappunq.config.TestcontainersConfig.POSTGRES_IMAGE;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @SpringBootTest
+@Testcontainers
 class InvitationBenefitSettlementIntegrationTest {
+    @Container
     static PostgreSQLContainer<?> postgres =
             new PostgreSQLContainer<>(POSTGRES_IMAGE);
 
     @DynamicPropertySource
     static void properties(DynamicPropertyRegistry registry) {
-        postgres.start();
         registry.add("spring.datasource.url", postgres::getJdbcUrl);
         registry.add("spring.datasource.username", postgres::getUsername);
         registry.add("spring.datasource.password", postgres::getPassword);
@@ -34,23 +38,29 @@ class InvitationBenefitSettlementIntegrationTest {
     @Autowired
     private BenefitRepository benefits;
 
+    @Autowired
+    private PlatformTransactionManager transactionManager;
+
     @Test
-    @Transactional
     void oldestAvailableBenefitIsConsumedAtomicallyAndOnlyOnce() {
-        BeneficioCompra oldest = benefits.save(new BeneficioCompra(null, 1001L, 2001L,
-                TipoBeneficio.INVITADO, EstadoBeneficio.DISPONIBLE,
-                LocalDateTime.now().minusMinutes(5), null));
-        benefits.save(new BeneficioCompra(null, 1002L, 2001L,
-                TipoBeneficio.INVITADOR, EstadoBeneficio.DISPONIBLE,
-                LocalDateTime.now(), null));
+        new TransactionTemplate(transactionManager).executeWithoutResult(status -> {
+            BeneficioCompra oldest = benefits.save(new BeneficioCompra(null, 1001L, 2001L,
+                    TipoBeneficio.INVITADO, EstadoBeneficio.DISPONIBLE,
+                    LocalDateTime.now().minusMinutes(5), null));
+            benefits.save(new BeneficioCompra(null, 1002L, 2001L,
+                    TipoBeneficio.INVITADOR, EstadoBeneficio.DISPONIBLE,
+                    LocalDateTime.now(), null));
 
-        BeneficioCompra selected = benefits.findOldestAvailableForUpdate(2001L).orElseThrow();
-        assertThat(selected.getId()).isEqualTo(oldest.getId());
+            BeneficioCompra selected = benefits.findOldestAvailableForUpdate(2001L).orElseThrow();
+            assertThat(selected.getId()).isEqualTo(oldest.getId());
 
-        selected.consumir(9001L);
-        benefits.save(selected);
+            selected.consumir(9001L);
+            benefits.save(selected);
 
-        BeneficioCompra remaining = benefits.findOldestAvailableForUpdate(2001L).orElseThrow();
-        assertThat(remaining.getId()).isNotEqualTo(oldest.getId());
+            BeneficioCompra remaining = benefits.findOldestAvailableForUpdate(2001L).orElseThrow();
+            assertThat(remaining.getId()).isNotEqualTo(oldest.getId());
+
+            status.setRollbackOnly();
+        });
     }
 }
