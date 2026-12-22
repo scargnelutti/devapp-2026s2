@@ -3,10 +3,10 @@ package com.dappunq.service;
 import com.dappunq.dto.whoscored.PlayerStatDTO;
 import com.dappunq.dto.whoscored.PlayerStatisticsResponse;
 import com.dappunq.model.statistics.PlayerStatistics;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
 import com.microsoft.playwright.*;
 import org.springframework.stereotype.Service;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.util.List;
 
@@ -38,8 +38,8 @@ public class WhoScoredScrapingService implements PlayerStatisticsSourceService {
 
         PlayerStatisticsResponse response;
         try {
-            response = new ObjectMapper().readValue(json, PlayerStatisticsResponse.class);
-        } catch (JsonProcessingException e) {
+            response = JsonMapper.builder().build().readValue(json, PlayerStatisticsResponse.class);
+        } catch (JacksonException e) {
             throw new IllegalStateException("Could not parse WhoScored player statistics", e);
         }
 

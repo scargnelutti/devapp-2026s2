@@ -10,9 +10,10 @@ import com.dappunq.persistence.entities.HoldingEntity;
 import com.dappunq.persistence.entities.MetricNormalizationEntity;
 import com.dappunq.persistence.entities.PlayerEntity;
 import com.dappunq.persistence.entities.ValuationEntity;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 import org.springframework.stereotype.Component;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.math.BigDecimal;
 import java.util.Map;
@@ -20,7 +21,7 @@ import java.util.Map;
 @Component
 public class ValuationPersistenceMapper {
 
-    private final ObjectMapper mapper = new ObjectMapper();
+    private final ObjectMapper mapper = JsonMapper.builder().build();
 
     public String write(Map<Metric, BigDecimal> m) {
         try {
