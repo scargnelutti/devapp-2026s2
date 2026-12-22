@@ -29,4 +29,8 @@ public class TestUtils {
                 .orElseThrow();
         jdbcClient.sql("TRUNCATE TABLE " + tables + " RESTART IDENTITY CASCADE").update();
     }
+
+    public void deletePlayerData() {
+        jdbcClient.sql("TRUNCATE TABLE players, leagues, teams RESTART IDENTITY CASCADE").update();
+    }
 }

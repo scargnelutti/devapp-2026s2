@@ -1,5 +1,6 @@
 package com.dappunq.integration;
 
+import com.dappunq.TestUtils;
 import com.dappunq.model.catalogo.FiltrosCatalogo;
 import com.dappunq.persistence.LeagueRepository;
 import com.dappunq.persistence.PlayerRepository;
@@ -7,6 +8,7 @@ import com.dappunq.persistence.TeamRepository;
 import com.dappunq.persistence.entities.LeagueEntity;
 import com.dappunq.persistence.entities.PlayerEntity;
 import com.dappunq.persistence.entities.TeamEntity;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -39,6 +41,12 @@ class PlayerRepositoryIntegrationTest {
     @Autowired PlayerRepository players;
     @Autowired LeagueRepository leagues;
     @Autowired TeamRepository teams;
+    @Autowired TestUtils testUtils;
+
+    @BeforeEach
+    void setUp() {
+        testUtils.deletePlayerData();
+    }
 
     @Test
     void cuentaFiltraPaginaYDesempataPorId() {

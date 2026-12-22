@@ -3,7 +3,6 @@ package com.dappunq.integration;
 import com.dappunq.model.valuation.StrategyStatus;
 import com.dappunq.persistence.JpaUserEntityRepository;
 import com.dappunq.persistence.StrategyConfigRepository;
-import com.dappunq.service.SuperuserInitializationService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -21,7 +20,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class SuperuserStartupIntegrationTest {
 
     @Container
-
     static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>(POSTGRES_IMAGE);
 
     @DynamicPropertySource
@@ -33,20 +31,16 @@ class SuperuserStartupIntegrationTest {
     }
 
     @Autowired
-    private SuperuserInitializationService initializationService;
-
-    @Autowired
     private JpaUserEntityRepository userRepository;
 
     @Autowired
     private StrategyConfigRepository strategyRepository;
 
     @Test
-    void reiniciosSucesivosMantienenUnaEstrategiaActual() {
-        initializationService.initializeSuperuser();
-        initializationService.initializeSuperuser();
-
-        Long superuserId = userRepository.findByNombreIgnoreCase("superuser").orElseThrow().getId();
+    void startupRunnerInitializesTheSuperuserAndItsActiveStrategy() {
+        Long superuserId = userRepository.findByNombreIgnoreCase("superuser")
+                .orElseThrow()
+                .getId();
         assertEquals(1, strategyRepository.findAllByUserId(superuserId).stream()
                 .filter(strategy -> strategy.getEstado() == StrategyStatus.ACTUAL)
                 .count());

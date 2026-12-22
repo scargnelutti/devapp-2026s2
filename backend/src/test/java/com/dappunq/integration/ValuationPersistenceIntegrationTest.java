@@ -1,7 +1,9 @@
 package com.dappunq.integration;
 
+import com.dappunq.TestUtils;
 import com.dappunq.persistence.*;
 import com.dappunq.persistence.entities.*;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -35,6 +37,12 @@ class ValuationPersistenceIntegrationTest {
     @Autowired PlayerRepository playerRepository;
     @Autowired TeamRepository teamRepository;
     @Autowired LeagueRepository leagueRepository;
+    @Autowired TestUtils testUtils;
+
+    @BeforeEach
+    void setUp() {
+        testUtils.cleanDatabase();
+    }
 
     @Test
     void persisteElValorAcumuladoYLoConservaEntreValuaciones() {

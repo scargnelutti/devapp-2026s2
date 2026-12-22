@@ -1,5 +1,6 @@
 package com.dappunq.integration;
 
+import com.dappunq.TestUtils;
 import com.dappunq.adapter.RankingRepositoryAdapter;
 import com.dappunq.model.ranking.RankingFiltros;
 import com.dappunq.model.valuation.ExecutionType;
@@ -7,6 +8,7 @@ import com.dappunq.model.valuation.StrategyStatus;
 import com.dappunq.model.valuation.StrategyType;
 import com.dappunq.persistence.*;
 import com.dappunq.persistence.entities.*;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -45,15 +47,15 @@ class RankingRepositoryAdapterIntegrationTest {
     @Autowired ValuationRepository valuations;
     @Autowired StrategyConfigRepository configurations;
     @Autowired JdbcClient jdbcClient;
+    @Autowired TestUtils testUtils;
+
+    @BeforeEach
+    void setUp() {
+        testUtils.cleanDatabase();
+    }
 
     @Test
     void consolidaVigentesAplicaFallbackFiltraYPagina() {
-        jdbcClient.sql("DELETE FROM tenencias WHERE jugador_id IN (SELECT id FROM players WHERE external_id = 700)")
-            .update();
-        jdbcClient.sql("DELETE FROM valuaciones WHERE jugador_id IN (SELECT id FROM players WHERE external_id = 700)")
-            .update();
-        jdbcClient.sql("DELETE FROM players WHERE external_id = 700")
-            .update();
         var superusuario = users.findByNombreIgnoreCase("superuser")
             .orElseGet(() -> users.save(new UserEntity("superuser", "ranking-superuser@example.com", "hash")));
         var inversor = users.findByNombreIgnoreCase("ranking-inversor")

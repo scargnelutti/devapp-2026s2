@@ -3,6 +3,8 @@ package com.dappunq.e2e;
 import org.junit.jupiter.api.Test;
 import org.springframework.cache.Cache;
 import org.springframework.cache.concurrent.ConcurrentMapCache;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.jdbc.datasource.SingleConnectionDataSource;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
@@ -23,20 +25,20 @@ class RankingCacheE2ETest {
         Cache cache = new ConcurrentMapCache("playersRankingCache");
         try (Connection connection = DriverManager.getConnection(
                 postgres.getJdbcUrl(), postgres.getUsername(), postgres.getPassword())) {
-            connection.createStatement().execute("create temporary table ranking_fixture (valor integer)");
-            connection.createStatement().execute("insert into ranking_fixture values (10)");
-            var result = connection.createStatement().executeQuery("select valor from ranking_fixture");
-            result.next();
+            var jdbc = JdbcClient.create(new SingleConnectionDataSource(connection, true));
+            jdbc.sql("create temporary table ranking_fixture (valor integer)").update();
+            jdbc.sql("insert into ranking_fixture values (10)").update();
 
-            cache.put("ranking", result.getInt("valor"));
-            connection.createStatement().execute("update ranking_fixture set valor = 20");
+            cache.put("ranking", jdbc.sql("select valor from ranking_fixture")
+                    .query(Integer.class).single());
+            jdbc.sql("update ranking_fixture set valor = 20").update();
 
             assertEquals(10, cache.get("ranking").get());
 
             cache.clear();
-            var actualizado = connection.createStatement().executeQuery("select valor from ranking_fixture");
-            actualizado.next();
-            cache.put("ranking", actualizado.getInt("valor"));
+            var actualizado = jdbc.sql("select valor from ranking_fixture")
+                    .query(Integer.class).single();
+            cache.put("ranking", actualizado);
 
             assertEquals(20, cache.get("ranking").get());
         }
