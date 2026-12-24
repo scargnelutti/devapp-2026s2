@@ -84,13 +84,6 @@ class WeeklyValuationIntegrationTest {
     @BeforeEach
     void setUp() {
         testUtils.cleanDatabase();
-        valuationRepository.deleteAll();
-        holdingRepository.deleteAll();
-        strategyConfigRepository.deleteAll();
-        playerRepository.deleteAll();
-        teamRepository.deleteAll();
-        leagueRepository.deleteAll();
-        userRepository.deleteAll();
 
         doNothing().when(scrapingService).scrape(anyInt());
 

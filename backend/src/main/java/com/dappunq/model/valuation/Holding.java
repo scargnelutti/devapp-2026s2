@@ -30,10 +30,6 @@ public class Holding {
         this(null, usuarioId, jugadorId, tokens, valorUnitario);
     }
 
-    public Holding(Long usuarioId, Long jugadorId, Integer tokens) {
-        this(null, usuarioId, jugadorId, tokens, BigDecimal.ZERO);
-    }
-
     public Long getId() {
         return id;
     }

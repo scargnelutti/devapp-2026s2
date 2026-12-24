@@ -12,7 +12,6 @@ import com.dappunq.model.valuation.StrategyStatus;
 import com.dappunq.model.valuation.StrategyType;
 import com.dappunq.persistence.*;
 import com.dappunq.persistence.entities.*;
-import com.dappunq.persistence.invitacion.JpaInvitacionEntityRepository;
 import com.dappunq.persistence.order.JpaOrdenEntityRepository;
 import com.dappunq.persistence.order.OrdenEntity;
 import com.dappunq.service.AuthService;
@@ -78,13 +77,10 @@ class OrderMarketIntegrationTest {
     @Autowired private LeagueRepository leagues;
     @Autowired private HoldingRepository holdings;
     @Autowired private JpaOrdenEntityRepository orders;
-    @Autowired private ValuationRepository valuationHistory;
-    @Autowired private ApiKeyRepository apiKeys;
     @Autowired private ValuationPersistenceMapper valuationMapper;
 
     @Autowired private InvitacionService invitacionService;
     @Autowired private AuthService authService;
-    @Autowired private JpaInvitacionEntityRepository invitationRepository;
 
     private UserEntity buyer;
     private UserEntity seller;
@@ -93,8 +89,7 @@ class OrderMarketIntegrationTest {
     @BeforeEach
     void setUp() {
         testUtils.cleanDatabase();
-//        TODO: ver si hacer un cleanDatabase() especializado
-//        clean();
+
         buyer = userWithStrategy("buyer");
         seller = userWithStrategy("seller");
         player = createPlayer();
@@ -375,19 +370,6 @@ class OrderMarketIntegrationTest {
 
     private UserEntity user(Long id) {
         return users.findById(id).orElseThrow();
-    }
-
-    private void clean() {
-        orders.deleteAll();
-        valuationHistory.deleteAll();
-        holdings.deleteAll();
-        strategies.deleteAll();
-        apiKeys.deleteAll();
-        players.deleteAll();
-        teams.deleteAll();
-        leagues.deleteAll();
-        users.deleteAll();
-        invitationRepository.deleteAll();
     }
 
     private static void await(CountDownLatch latch, long deadline)

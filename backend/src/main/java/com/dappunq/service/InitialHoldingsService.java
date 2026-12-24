@@ -8,6 +8,8 @@ import com.dappunq.persistence.entities.UserEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.List;
 
 @Service
@@ -28,9 +30,10 @@ public class InitialHoldingsService {
     public HoldingEntity initializeHoldingForPlayer(PlayerEntity player, UserEntity superuser) {
         return holdingRepository.findByUserIdAndPlayerId(superuser.getId(), player.getId())
                 .orElseGet(() -> holdingRepository.save(new HoldingEntity(
-                        superuser,
-                        player,
-                        INITIAL_TOKENS_PER_PLAYER
+                    superuser,
+                    player,
+                    INITIAL_TOKENS_PER_PLAYER,
+                    BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP)
                 )));
     }
 
@@ -53,7 +56,9 @@ public class InitialHoldingsService {
             holdingRepository.save(new HoldingEntity(
                 superuser,
                 player,
-                INITIAL_TOKENS_PER_PLAYER));
+                INITIAL_TOKENS_PER_PLAYER,
+                BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP)
+            ));
         }
     }
 }

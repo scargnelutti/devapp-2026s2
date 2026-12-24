@@ -67,8 +67,7 @@ class HoldingsValuationServiceTest {
     @BeforeEach
     void setUp() {
         testUtils.cleanDatabase();
-        // TODO: ver si hacer un cleanDatabase() especializado
-//        clean();
+
         user = userWithStrategy("holdings_owner");
         otherUser = userWithStrategy("other_owner");
         emptyUser = userWithStrategy("empty_owner");
@@ -134,12 +133,4 @@ class HoldingsValuationServiceTest {
         return userWithStrategy;
     }
 
-    private void clean() {
-        holdings.deleteAll();
-        strategies.deleteAll();
-        players.deleteAll();
-        teams.deleteAll();
-        leagues.deleteAll();
-        users.deleteAll();
-    }
 }

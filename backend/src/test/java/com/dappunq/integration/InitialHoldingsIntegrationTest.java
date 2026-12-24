@@ -71,14 +71,6 @@ class InitialHoldingsIntegrationTest {
     @BeforeEach
     void setUp() {
         testUtils.cleanDatabase();
-        // TODO: cleanDatabase() especializado?
-        //        holdingRepository.deleteAll();
-//        valuationRepository.deleteAll();
-//        strategyConfigRepository.deleteAll();
-//        playerRepository.deleteAll();
-//        teamRepository.deleteAll();
-//        leagueRepository.deleteAll();
-//        userRepository.deleteAll();
 
         user = userRepository.save(new UserEntity("test_user_holding", "holdings@example.com", "pass"));
         TeamEntity team = teamRepository.save(new TeamEntity(1L, "Team Test"));

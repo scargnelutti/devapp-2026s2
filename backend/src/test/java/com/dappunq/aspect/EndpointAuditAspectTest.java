@@ -55,7 +55,7 @@ class EndpointAuditAspectTest {
         Method method = EndpointAuditAspect.class.getDeclaredMethod("redactJson", JsonNode.class);
         method.setAccessible(true);
         JsonNode redacted = (JsonNode) method.invoke(aspect, source);
-
+        // TODO: reemplazar por variante no-deprecada
         assertEquals("***", redacted.path("password").asText());
         assertEquals("***", redacted.path("nested").path("contraseña").asText());
         assertEquals("***", redacted.path("nested").path("token").asText());
