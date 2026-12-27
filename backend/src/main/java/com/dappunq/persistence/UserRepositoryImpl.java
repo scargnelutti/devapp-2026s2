@@ -83,4 +83,9 @@ public class UserRepositoryImpl implements UserRepository {
     public long countRegisteredUsers() {
         return jpaUserEntityRepository.count();
     }
+
+    @Override
+    public UserEntity getReferenceById(Long id) {
+        return jpaUserEntityRepository.getReferenceById(id);
+    }
 }

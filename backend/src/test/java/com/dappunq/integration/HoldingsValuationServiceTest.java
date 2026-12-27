@@ -78,9 +78,9 @@ class HoldingsValuationServiceTest {
                 "Forward", 10, 900, 5, 2, 1, 0, 1.5f, 85f, 3f, 1));
         secondPlayer = players.save(new PlayerEntity(2L, "Second Player", team, league, 27, 185, 80,
                 "Midfielder", 12, 1000, 3, 4, 0, 0, 2.0f, 90f, 2f, 2));
-        holdings.save(new HoldingEntity(user, firstPlayer, 10, new BigDecimal("2.50")));
-        holdings.save(new HoldingEntity(user, secondPlayer, 3, new BigDecimal("12.00")));
-        holdings.save(new HoldingEntity(otherUser, firstPlayer, 7, new BigDecimal("5.00")));
+        holdings.crear(new Holding(user.getId(), firstPlayer.getId(), 10, new BigDecimal("2.50"), 0));
+        holdings.crear(new Holding(user.getId(), secondPlayer.getId(), 3, new BigDecimal("12.00"), 0));
+        holdings.crear(new Holding(otherUser.getId(), firstPlayer.getId(), 7, new BigDecimal("5.00"), 0));
     }
 
     @Test

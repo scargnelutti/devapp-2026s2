@@ -23,7 +23,7 @@ import java.util.Map;
 public class SuperuserInitializationService {
 
     public static final String DEFAULT_SUPERUSER_NAME = "superuser";
-
+    // TODO: desacoplar de JPA
     private final JpaUserEntityRepository userRepository;
     private final StrategyConfigRepository strategyConfigRepository;
     private final HoldingsValuationService holdingsValuationService;
@@ -80,6 +80,7 @@ public class SuperuserInitializationService {
 
     @Transactional
     public void initializeSuperuser() {
+        // TODO: ver de poner todo dentro del if
         UserEntity superuser = getOrCreateSuperuser();
         if (initialHoldingsService.thereAreNoHoldings()) {
             initialHoldingsService.initializeHoldingsForAllPlayers(superuser);

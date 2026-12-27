@@ -53,7 +53,7 @@ class UserRepositoryIntegrationTest {
     private EntityManager entityManager;
 
     @Test
-    @DisplayName("Should save a new User, assign database ID, and retrieve it by ID")
+    @DisplayName("Should crear a new User, assign database ID, and retrieve it by ID")
     void shouldSaveAndRetrieveNewUser() {
         User user = new User("juanPerez", "juan@example.com", "hashedPassword123");
 

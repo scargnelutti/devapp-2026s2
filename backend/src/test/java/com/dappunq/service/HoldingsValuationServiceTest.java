@@ -1,5 +1,6 @@
 package com.dappunq.service;
 
+import com.dappunq.model.User;
 import com.dappunq.model.order.EstadoOrden;
 import com.dappunq.model.order.Orden;
 import com.dappunq.model.order.TipoOperacionOrden;
@@ -15,6 +16,7 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -29,7 +31,7 @@ class HoldingsValuationServiceTest {
     HoldingRepository holdings;
 
     @Mock
-    ValuationRepository history;
+    ValuationRepository valuationRepository;
 
     @Mock
     PlayerRepository players;
@@ -37,16 +39,21 @@ class HoldingsValuationServiceTest {
     @Mock
     NormalizationRangeRepository normalizationRangeRepository;
 
+    @Mock
+    UserRepository userRepository;
+
     private final ValuationPersistenceMapper mapper = new ValuationPersistenceMapper();
 
     @Test
     void revalueAcumulaSobreValorUnitarioPersistidoYRegistraHistorial() {
         UserEntity user = new UserEntity(1L, "user", "user@example.com", "hash", null);
+        User userModel = new User(user.getId(), user.getNombre(), user.getEmail(), user.getPasswordHash());
         TeamEntity team = new TeamEntity(1L, "Team");
         LeagueEntity league = new LeagueEntity(1L, "League", "Region");
         PlayerEntity player = new PlayerEntity(1L, "Player", team, league, 10, 180, 75,
                 "Forward", 0, 100, 0, 0, 0, 0, 0f, 50f, 1f, 0);
-        HoldingEntity holding = new HoldingEntity(user, player, 100, BigDecimal.valueOf(3));
+        player.setId(1L);
+        Holding holding = new Holding(user.getId(), player.getId(), 100, BigDecimal.valueOf(3), 0);
         StrategyConfigEntity config = new StrategyConfigEntity(user,
                 StrategyType.ESTRATEGIA_A,
                 mapper.write(Map.of(Metric.GOALS, BigDecimal.valueOf(30), Metric.ASSISTS, BigDecimal.valueOf(25),
@@ -63,21 +70,23 @@ class HoldingsValuationServiceTest {
                 new MetricNormalizationEntity(Metric.TIMES_MAN_OF_THE_MATCH, BigDecimal.ZERO, BigDecimal.ZERO, Instant.now())
         ));
 
-        int count = new HoldingsValuationService(holdings, history, players, mapper,
-                        normalizationRangeRepository)
+        when(players.findById(1L)).thenReturn(Optional.of(player));
+        when(userRepository.findById(1L)).thenReturn(Optional.of(userModel));
+        int count = new HoldingsValuationService(holdings, valuationRepository, players, mapper,
+                        normalizationRangeRepository, userRepository)
                 .revalue(1L, config, ExecutionType.MANUAL);
 
         assertEquals(1, count);
         assertEquals(BigDecimal.valueOf(3.00).setScale(2), holding.getValorUnitario());
-        verify(holdings).save(holding);
-        verify(history).save(any(ValuationEntity.class));
+        verify(holdings).actualizar(holding);
+        verify(valuationRepository).save(any(ValuationEntity.class));
     }
 
     @Test
     void gananciasPerdidasPorJugadorCalculaGananciaConDosCompras() {
         HoldingsValuationService service = service();
         List<Holding> tenencias = List.of(
-                new Holding(1L, 10L, 15, BigDecimal.valueOf(130)));
+                new Holding(1L, 10L, 15, BigDecimal.valueOf(130), 0));
         List<Orden> ordenes = List.of(
                 compraEjecutada(1L, 10L, 1L, 10, 100, 1_000,
                         Instant.parse("2026-01-01T10:00:00Z")),
@@ -94,7 +103,7 @@ class HoldingsValuationServiceTest {
     void gananciasPerdidasPorJugadorCalculaPerdidaCuandoBajaLaValuacion() {
         HoldingsValuationService service = service();
         List<Holding> tenencias = List.of(
-                new Holding(1L, 10L, 10, BigDecimal.valueOf(80)));
+                new Holding(1L, 10L, 10, BigDecimal.valueOf(80), 0));
         List<Orden> ordenes = List.of(
                 compraEjecutada(1L, 10L, 1L, 10, 100, 1_000,
                         Instant.parse("2026-01-01T10:00:00Z")));
@@ -109,7 +118,7 @@ class HoldingsValuationServiceTest {
     void gananciasPerdidasPorJugadorIncluyeVentasParcialesConCostoPromedioPonderado() {
         HoldingsValuationService service = service();
         List<Holding> tenencias = List.of(
-                new Holding(1L, 10L, 6, BigDecimal.valueOf(130)));
+                new Holding(1L, 10L, 6, BigDecimal.valueOf(130), 0));
         List<Orden> ordenes = List.of(
                 ventaEjecutada(2L, 10L, 1L, 4, 150, 600,
                         Instant.parse("2026-01-02T10:00:00Z")),
@@ -126,7 +135,7 @@ class HoldingsValuationServiceTest {
     void gananciasPerdidasPorJugadorNoIncluyeJugadorSinTokensLuegoDeVenderTodo() {
         HoldingsValuationService service = service();
         List<Holding> tenencias = List.of(
-                new Holding(1L, 10L, 0, BigDecimal.valueOf(130)));
+                new Holding(1L, 10L, 0, BigDecimal.valueOf(130), 0));
         List<Orden> ordenes = List.of(
                 compraEjecutada(1L, 10L, 1L, 10, 100, 1_000,
                         Instant.parse("2026-01-01T10:00:00Z")),
@@ -143,7 +152,7 @@ class HoldingsValuationServiceTest {
     void gananciasPerdidasPorJugadorLanzaExcepcionSiLaCantidadNoCoincideConLaTenencia() {
         HoldingsValuationService service = service();
         List<Holding> tenencias = List.of(
-                new Holding(1L, 10L, 9, BigDecimal.valueOf(100)));
+                new Holding(1L, 10L, 9, BigDecimal.valueOf(100), 0));
         List<Orden> ordenes = List.of(
                 compraEjecutada(1L, 10L, 1L, 10, 100, 1_000,
                         Instant.parse("2026-01-01T10:00:00Z")));
@@ -156,7 +165,7 @@ class HoldingsValuationServiceTest {
     void gananciasPerdidasPorJugadorLanzaExcepcionSiUnaVentaSuperaLaPosicion() {
         HoldingsValuationService service = service();
         List<Holding> tenencias = List.of(
-                new Holding(1L, 10L, 0, BigDecimal.valueOf(100)));
+                new Holding(1L, 10L, 0, BigDecimal.valueOf(100), 0));
         List<Orden> ordenes = List.of(
                 compraEjecutada(1L, 10L, 1L, 5, 100, 500,
                         Instant.parse("2026-01-01T10:00:00Z")),
@@ -168,8 +177,8 @@ class HoldingsValuationServiceTest {
     }
 
     private HoldingsValuationService service() {
-        return new HoldingsValuationService(holdings, history, players, mapper,
-                normalizationRangeRepository);
+        return new HoldingsValuationService(holdings, valuationRepository, players, mapper,
+                normalizationRangeRepository, userRepository);
     }
 
     private Orden compraEjecutada(Long id, Long jugadorId, Long usuarioId, int cantidad,

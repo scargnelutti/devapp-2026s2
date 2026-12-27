@@ -1,5 +1,6 @@
 package com.dappunq.persistence;
 
+import com.dappunq.model.valuation.Holding;
 import com.dappunq.persistence.entities.HoldingEntity;
 import org.springframework.stereotype.Repository;
 
@@ -19,13 +20,15 @@ public class HoldingRepositoryImpl implements HoldingRepository {
     }
 
     @Override
-    public List<HoldingEntity> findByUserId(Long id) {
-        return repository.findByUserId(id);
+    public List<Holding> findByUserId(Long id) {
+        return repository.findByUserId(id).stream()
+            .map(mapper::aModelo)
+            .toList();
     }
 
     @Override
-    public Optional<HoldingEntity> findByUserIdAndPlayerId(Long userId, Long playerId) {
-        return repository.findByUserIdAndPlayerId(userId, playerId);
+    public Optional<Holding> findByUserIdAndPlayerId(Long userId, Long playerId) {
+        return repository.findByUserIdAndPlayerId(userId, playerId).map(mapper::aModelo);
     }
 
     @Override
@@ -34,8 +37,8 @@ public class HoldingRepositoryImpl implements HoldingRepository {
     }
 
     @Override
-    public Optional<HoldingEntity> findByUserIdAndPlayerIdForUpdate(Long userId, Long playerId) {
-        return repository.findByUserIdAndPlayerIdForUpdate(userId, playerId);
+    public Optional<Holding> findByUserIdAndPlayerIdForUpdate(Long userId, Long playerId) {
+        return repository.findByUserIdAndPlayerIdForUpdate(userId, playerId).map(mapper::aModelo);
     }
 
     @Override
@@ -44,8 +47,8 @@ public class HoldingRepositoryImpl implements HoldingRepository {
     }
 
     @Override
-    public HoldingEntity save(HoldingEntity holdingEntity) {
-        return repository.save(holdingEntity);
+    public Holding crear(Holding holding) {
+        return mapper.aModelo(repository.save(mapper.desdeModelo(holding)));
     }
 
     @Override
@@ -54,17 +57,23 @@ public class HoldingRepositoryImpl implements HoldingRepository {
     }
 
     @Override
-    public HoldingEntity saveAndFlush(HoldingEntity holding) {
-        return repository.saveAndFlush(holding);
+    public List<Holding> findAll() {
+        return repository.findAll().stream()
+            .map(mapper::aModelo)
+            .toList();
     }
 
     @Override
-    public List<HoldingEntity> findAll() {
-        return repository.findAll();
+    public Optional<Holding> findById(Long id) {
+        return repository.findById(id).map(mapper::aModelo);
     }
 
     @Override
-    public Optional<HoldingEntity> findById(Long id) {
-        return repository.findById(id);
+    public Holding actualizar(Holding holding) {
+        HoldingEntity entity = repository.findById(holding.getId())
+                .orElseThrow(() -> new IllegalArgumentException("Holding not found with id: " + holding.getId()));
+        HoldingEntity updatedEntity = mapper.actualizarDesdeModelo(entity, holding);
+        return mapper.aModelo(repository.save(updatedEntity));
     }
+
 }

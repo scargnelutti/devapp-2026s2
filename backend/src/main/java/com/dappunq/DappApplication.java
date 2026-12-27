@@ -17,6 +17,7 @@ public class DappApplication {
         - Hacer más front para los referidos: notificar que se obtiene un 5% de descuento, que el invitado al loguearse vea un aviso o al comprar, etcétera.
         - Evaluar eliminar el constructor de HoldingEntity que setea sus precios en cero.
         - Actualizar versión de: TailwindCSS, librerías del frontend, etcétera.
+        - Ver como nombrar las constraints
      */
     static void main(String[] args) {
         boolean rotateCommand = Arrays.stream(args)

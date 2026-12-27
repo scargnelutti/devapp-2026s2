@@ -2,10 +2,7 @@ package com.dappunq.e2e;
 
 import com.dappunq.TestUtils;
 import com.dappunq.model.User;
-import com.dappunq.model.valuation.ExecutionType;
-import com.dappunq.model.valuation.Metric;
-import com.dappunq.model.valuation.StrategyStatus;
-import com.dappunq.model.valuation.StrategyType;
+import com.dappunq.model.valuation.*;
 import com.dappunq.persistence.*;
 import com.dappunq.persistence.entities.*;
 import com.dappunq.security.JwtService;
@@ -138,7 +135,7 @@ class HoldingsInvariantE2ETest {
         weightsA.put(Metric.TIMES_MAN_OF_THE_MATCH, BigDecimal.valueOf(15));
 
         strategyConfigRepository.save(new StrategyConfigEntity(user, StrategyType.ESTRATEGIA_A, mapper.write(weightsA), StrategyStatus.ACTUAL, Instant.now()));
-        holdingRepository.save(new HoldingEntity(user, player, 100));
+        holdingRepository.crear(new Holding(user.getId(), player.getId(), 100, null, 0));
         valuationRepository.save(new ValuationEntity(user, player, BigDecimal.ONE, StrategyType.ESTRATEGIA_A, ExecutionType.DOMINICAL));
     }
 

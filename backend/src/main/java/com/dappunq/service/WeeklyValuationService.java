@@ -1,5 +1,6 @@
 package com.dappunq.service;
 
+import com.dappunq.exception.PlayerNotFoundException;
 import com.dappunq.model.valuation.*;
 import com.dappunq.persistence.*;
 import com.dappunq.persistence.entities.*;
@@ -27,6 +28,7 @@ public class WeeklyValuationService {
     private final ValuationPersistenceMapper mapper;
     private final NormalizationRangeRepository normalizationRangeRepository;
     private final PlayerValuationCalculator calculator = new PlayerValuationCalculator();
+    private final UserRepository userRepository;
 
     private final Clock clock = Clock.system(ZoneId.of("America/Argentina/Buenos_Aires"));
 
@@ -36,7 +38,7 @@ public class WeeklyValuationService {
                                   HoldingRepository holdingRepository,
                                   ValuationRepository valuationRepository,
                                   ValuationPersistenceMapper mapper,
-                                  NormalizationRangeRepository normalizationRangeRepository) {
+                                  NormalizationRangeRepository normalizationRangeRepository, UserRepository userRepository) {
         this.scrapingService = scrapingService;
         this.playerRepository = playerRepository;
         this.strategyConfigRepository = strategyConfigRepository;
@@ -44,6 +46,7 @@ public class WeeklyValuationService {
         this.valuationRepository = valuationRepository;
         this.mapper = mapper;
         this.normalizationRangeRepository = normalizationRangeRepository;
+        this.userRepository = userRepository;
     }
 
     @Transactional
@@ -81,27 +84,34 @@ public class WeeklyValuationService {
         // 2. Recalcular tenencias de usuarios con tipo actual (omitir usuarios sin tipo)
         List<StrategyConfigEntity> activeConfigs = strategyConfigRepository.findAllByEstado(StrategyStatus.ACTUAL);
         int recalculatedHoldings = 0;
-
+        /*
+         TODO: optimizar
+         1. quizá deba ser pragmático y recibir la Entity de una
+         2. O calcular el valor en la DB.
+         3. O hacer un find del player, pero eso es muy costoso (creo que N+1)
+         */
         for (StrategyConfigEntity activeConfig : activeConfigs) {
             Long userId = activeConfig.getUser().getId();
             StrategyConfig domain = new StrategyConfig(activeConfig.getTipoEstrategia(), mapper.read(activeConfig.getPesos()));
-            List<HoldingEntity> userHoldings = holdingRepository.findByUserId(userId);
+            List<Holding> userHoldings = holdingRepository.findByUserId(userId);
 
-            for (HoldingEntity holding : userHoldings) {
-                PlayerSnapshot playerSnapshot = mapper.toSnapshot(holding.getPlayer());
+            for (Holding holding : userHoldings) {
+                PlayerEntity player = playerRepository.findById(holding.getJugadorId())
+                    .orElseThrow(() -> new PlayerNotFoundException(holding.getJugadorId()));
+                PlayerSnapshot playerSnapshot = mapper.toSnapshot(player);
                 BigDecimal unitValue = calculator.calculate(playerSnapshot, domain, context,
                         holding.getValorUnitario());
                 holding.valuate(unitValue);
-                holdingRepository.save(holding);
+                holdingRepository.actualizar(holding);
 
-                ValuationEntity valuacionActual = valuationRepository.findCurrentByUserAndPlayer(holding.getUser().getId(), holding.getPlayer().getId())
+                ValuationEntity valuacionActual = valuationRepository.findCurrentByUserAndPlayer(holding.getUsuarioId(), holding.getJugadorId())
                     .orElseThrow(() -> new ValuationDomainException("Si existe la tenencia, entonces debe existir al menos una valuacion"));
 
                 valuacionActual.setIsCurrent(false);
                 valuationRepository.saveAndFlush(valuacionActual);
                 valuationRepository.save(new ValuationEntity(
-                    holding.getUser(),
-                    holding.getPlayer(),
+                    userRepository.getReferenceById(holding.getUsuarioId()),
+                    playerRepository.getReferenceById(holding.getJugadorId()),
                     unitValue,
                     domain.tipo(),
                     executionType

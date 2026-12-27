@@ -4,6 +4,7 @@ import com.dappunq.TestUtils;
 import com.dappunq.adapter.RankingRepositoryAdapter;
 import com.dappunq.model.ranking.RankingFiltros;
 import com.dappunq.model.valuation.ExecutionType;
+import com.dappunq.model.valuation.Holding;
 import com.dappunq.model.valuation.StrategyStatus;
 import com.dappunq.model.valuation.StrategyType;
 import com.dappunq.persistence.*;
@@ -70,8 +71,8 @@ class RankingRepositoryAdapterIntegrationTest {
             .orElseGet(() -> players.save(new PlayerEntity(700L, "Jugador Ranking", equipo, liga, 25, 180,
                 75, "Forward", 10, 800, 5, 2, 1, 0, 2f, 80f, 3f, 1)));
 
-        holdings.save(new HoldingEntity(superusuario, jugador, 10, BigDecimal.valueOf(8.50)));
-        holdings.save(new HoldingEntity(inversor, jugador, 25));
+        holdings.crear(new Holding(superusuario.getId(), jugador.getId(), 10, BigDecimal.valueOf(8.50), 0));
+        holdings.crear(new Holding(inversor.getId(), jugador.getId(), 25, null, 0));
 
         configurations.save(new StrategyConfigEntity(inversor, StrategyType.ESTRATEGIA_A,
             "{}", StrategyStatus.ACTUAL, Instant.now()));

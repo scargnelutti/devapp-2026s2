@@ -41,6 +41,9 @@ class WeeklyValuationServiceTest {
     @Mock
     private NormalizationRangeRepository normalizationRangeRepository;
 
+    @Mock
+    private UserRepository userRepository;
+
     private final ValuationPersistenceMapper mapper = new ValuationPersistenceMapper();
     private WeeklyValuationService service;
 
@@ -58,8 +61,8 @@ class WeeklyValuationServiceTest {
                 holdingRepository,
                 valuationRepository,
                 mapper,
-                normalizationRangeRepository
-        );
+                normalizationRangeRepository,
+                userRepository);
 
         userWithStrategy = new UserEntity(1L, "user1", "user1@example.com", "hash1", null);
 
@@ -85,11 +88,13 @@ class WeeklyValuationServiceTest {
     @Test
     void ordenDeEjecucionScrapeAntesDeCalculo() {
         when(playerRepository.findAll()).thenReturn(List.of(player));
+        when(playerRepository.findById(10L)).thenReturn(Optional.of(player));
+
         StrategyConfigEntity active = new StrategyConfigEntity(userWithStrategy, StrategyType.ESTRATEGIA_A, mapper.write(validWeightsA), StrategyStatus.ACTUAL, Instant.now());
         when(strategyConfigRepository.findAllByEstado(StrategyStatus.PENDIENTE)).thenReturn(Collections.emptyList());
         when(strategyConfigRepository.findAllByEstado(StrategyStatus.ACTUAL)).thenReturn(List.of(active));
 
-        HoldingEntity holding = new HoldingEntity(userWithStrategy, player, 100);
+        Holding holding = new Holding(userWithStrategy.getId(), player.getId(), 100, null, 0);
         when(holdingRepository.findByUserId(1L)).thenReturn(List.of(holding));
 
         ValuationEntity valuation = new ValuationEntity(userWithStrategy, player, BigDecimal.ONE, StrategyType.ESTRATEGIA_A, ExecutionType.DOMINICAL);
@@ -100,7 +105,7 @@ class WeeklyValuationServiceTest {
         InOrder inOrder = inOrder(scrapingService, playerRepository, holdingRepository);
         inOrder.verify(scrapingService).scrape(500);
         inOrder.verify(playerRepository).findAll();
-        inOrder.verify(holdingRepository).save(any(HoldingEntity.class));
+        inOrder.verify(holdingRepository).actualizar(any(Holding.class));
 
         assertEquals("COMPLETED", result.status());
         assertEquals(1, result.playersScraped());
@@ -115,7 +120,7 @@ class WeeklyValuationServiceTest {
         assertThrows(RuntimeException.class, () -> service.execute(ExecutionType.DOMINICAL));
 
         verify(playerRepository, never()).findAll();
-        verify(holdingRepository, never()).save(any());
+        verify(holdingRepository, never()).crear(any());
         verify(valuationRepository, never()).save(any());
     }
 
@@ -125,18 +130,20 @@ class WeeklyValuationServiceTest {
 
         assertThrows(ValuationDomainException.class, () -> service.execute(ExecutionType.DOMINICAL));
 
-        verify(holdingRepository, never()).save(any());
+        verify(holdingRepository, never()).crear(any());
         verify(normalizationRangeRepository, never()).replaceCurrentRanges(any());
     }
 
     @Test
     void omiteUsuariosSinEstrategia() {
         when(playerRepository.findAll()).thenReturn(List.of(player));
+        when(playerRepository.findById(10L)).thenReturn(Optional.of(player));
+
         when(strategyConfigRepository.findAllByEstado(StrategyStatus.PENDIENTE)).thenReturn(Collections.emptyList());
         StrategyConfigEntity active = new StrategyConfigEntity(userWithStrategy, StrategyType.ESTRATEGIA_A, mapper.write(validWeightsA), StrategyStatus.ACTUAL, Instant.now());
         when(strategyConfigRepository.findAllByEstado(StrategyStatus.ACTUAL)).thenReturn(List.of(active));
 
-        HoldingEntity holding = new HoldingEntity(userWithStrategy, player, 100);
+        Holding holding = new Holding(userWithStrategy.getId(), player.getId(), 100, null, 0);
         when(holdingRepository.findByUserId(1L)).thenReturn(List.of(holding));
 
         ValuationEntity valuation = new ValuationEntity(userWithStrategy, player, BigDecimal.ONE, StrategyType.ESTRATEGIA_A, ExecutionType.DOMINICAL);
@@ -152,6 +159,7 @@ class WeeklyValuationServiceTest {
     @Test
     void aplicaPendientesAntesDeRecalcular() {
         when(playerRepository.findAll()).thenReturn(List.of(player));
+        when(playerRepository.findById(10L)).thenReturn(Optional.of(player));
 
         StrategyConfigEntity oldActual = new StrategyConfigEntity(userWithStrategy, StrategyType.ESTRATEGIA_A, mapper.write(validWeightsA), StrategyStatus.ACTUAL, Instant.now());
         StrategyConfigEntity pending = new StrategyConfigEntity(userWithStrategy, StrategyType.ESTRATEGIA_B, mapper.write(validWeightsB), StrategyStatus.PENDIENTE, Instant.now());
@@ -160,7 +168,7 @@ class WeeklyValuationServiceTest {
         when(strategyConfigRepository.findFirstByUserIdAndEstado(1L, StrategyStatus.ACTUAL)).thenReturn(Optional.of(oldActual));
         when(strategyConfigRepository.findAllByEstado(StrategyStatus.ACTUAL)).thenReturn(List.of(pending));
 
-        HoldingEntity holding = new HoldingEntity(userWithStrategy, player, 100);
+        Holding holding = new Holding(userWithStrategy.getId(), player.getId(), 100, null, 0);
         when(holdingRepository.findByUserId(1L)).thenReturn(List.of(holding));
 
         ValuationEntity valuation = new ValuationEntity(userWithStrategy, player, BigDecimal.ONE, StrategyType.ESTRATEGIA_A, ExecutionType.DOMINICAL);
@@ -178,11 +186,13 @@ class WeeklyValuationServiceTest {
         PlayerEntity lower = new PlayerEntity(11L, "Player 2", player.getTeam(), player.getLeague(),
                 0, 180, 75, "Forward", 0, 100, 0, 0, 0, 0, 0f, 50f, 1f, 0);
         when(playerRepository.findAll()).thenReturn(List.of(player, lower));
+        when(playerRepository.findById(10L)).thenReturn(Optional.of(player));
+
         StrategyConfigEntity active = new StrategyConfigEntity(userWithStrategy, StrategyType.ESTRATEGIA_A,
                 mapper.write(validWeightsA), StrategyStatus.ACTUAL, Instant.now());
         when(strategyConfigRepository.findAllByEstado(StrategyStatus.PENDIENTE)).thenReturn(Collections.emptyList());
         when(strategyConfigRepository.findAllByEstado(StrategyStatus.ACTUAL)).thenReturn(List.of(active));
-        HoldingEntity holding = new HoldingEntity(userWithStrategy, player, 100, BigDecimal.valueOf(3));
+        Holding holding = new Holding(userWithStrategy.getId(), player.getId(), 100, BigDecimal.valueOf(3), 0);
         when(holdingRepository.findByUserId(1L)).thenReturn(List.of(holding));
 
         ValuationEntity valuation = new ValuationEntity(userWithStrategy, player, BigDecimal.ONE, StrategyType.ESTRATEGIA_A, ExecutionType.DOMINICAL);
@@ -194,6 +204,6 @@ class WeeklyValuationServiceTest {
 
         assertEquals(BigDecimal.valueOf(5.00).setScale(2), first);
         assertEquals(BigDecimal.valueOf(7.00).setScale(2), holding.getValorUnitario());
-        verify(holdingRepository, times(2)).save(holding);
+        verify(holdingRepository, times(2)).actualizar(holding);
     }
 }

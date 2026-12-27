@@ -117,9 +117,9 @@ class WeeklyValuationIntegrationTest {
         strategyConfigRepository.save(new StrategyConfigEntity(user2, StrategyType.ESTRATEGIA_B, mapper.write(weightsB), StrategyStatus.PENDIENTE, Instant.now()));
 
         // Holdings
-        holdingRepository.save(new HoldingEntity(user1, player, 100));
-        holdingRepository.save(new HoldingEntity(user2, player, 100));
-        holdingRepository.save(new HoldingEntity(userWithoutStrategy, player, 100));
+        holdingRepository.crear(new Holding(user1.getId(), player.getId(), 100, null, 0));
+        holdingRepository.crear(new Holding(user2.getId(), player.getId(), 100, null, 0));
+        holdingRepository.crear(new Holding(userWithoutStrategy.getId(), player.getId(), 100, null, 0));
 
         // Valuation
         valuationRepository.save(new ValuationEntity(user1, player, BigDecimal.ONE, StrategyType.ESTRATEGIA_A, null));

@@ -1,6 +1,6 @@
 package com.dappunq.persistence;
 
-import com.dappunq.persistence.entities.HoldingEntity;
+import com.dappunq.model.valuation.Holding;
 import org.springframework.data.repository.query.Param;
 
 import java.math.BigDecimal;
@@ -9,20 +9,21 @@ import java.util.Optional;
 
 public interface HoldingRepository {
 
-    List<HoldingEntity> findByUserId(Long id);
-    Optional<HoldingEntity> findByUserIdAndPlayerId(Long userId, Long playerId);
+    List<Holding> findByUserId(Long id);
+    Optional<Holding> findByUserIdAndPlayerId(Long userId, Long playerId);
     boolean existsByPlayerId(Long playerId);
-    Optional<HoldingEntity> findByUserIdAndPlayerIdForUpdate(@Param("userId") Long userId,
+    Optional<Holding> findByUserIdAndPlayerIdForUpdate(@Param("userId") Long userId,
                                                               @Param("playerId") Long playerId);
     BigDecimal valorActual(@Param("userId") Long userId);
 
-    HoldingEntity save(HoldingEntity holdingEntity);
+    Holding crear(Holding holding);
 
     long count();
 
-    HoldingEntity saveAndFlush(HoldingEntity holding);
+    List<Holding> findAll();
 
-    List<HoldingEntity> findAll();
+    Optional<Holding> findById(Long id);
 
-    Optional<HoldingEntity> findById(Long id);
+    Holding actualizar(Holding holding);
+
 }

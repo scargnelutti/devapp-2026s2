@@ -2,6 +2,7 @@ package com.dappunq.e2e;
 
 import com.dappunq.TestUtils;
 import com.dappunq.model.User;
+import com.dappunq.model.valuation.Holding;
 import com.dappunq.model.valuation.Metric;
 import com.dappunq.model.valuation.StrategyStatus;
 import com.dappunq.model.valuation.StrategyType;
@@ -68,8 +69,6 @@ class OrderManagementControllerE2ETest {
     @Autowired private LeagueRepository leagues;
     @Autowired private HoldingRepository holdings;
     @Autowired private JpaOrdenEntityRepository orders;
-    @Autowired private ValuationRepository valuationHistory;
-    @Autowired private ApiKeyRepository apiKeys;
     @Autowired private ValuationPersistenceMapper mapper;
     @Autowired private JwtService jwtService;
 
@@ -81,17 +80,6 @@ class OrderManagementControllerE2ETest {
     void setUp() {
         testUtils.cleanDatabase();
         mockMvc = MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
-
-//        // TODO: ver si hacer un cleanDatabase() especializado
-//        orders.deleteAll();
-//        valuationHistory.deleteAll();
-//        holdings.deleteAll();
-//        strategies.deleteAll();
-//        apiKeys.deleteAll();
-//        players.deleteAll();
-//        teams.deleteAll();
-//        leagues.deleteAll();
-//        users.deleteAll();
 
         user = users.save(new UserEntity("market_e2e", "market-e2e@example.com", "password"));
         Map<Metric, BigDecimal> weights = new EnumMap<>(Metric.class);
@@ -173,7 +161,7 @@ class OrderManagementControllerE2ETest {
         weights.put(Metric.TIMES_MAN_OF_THE_MATCH, BigDecimal.valueOf(15));
         strategies.save(new StrategyConfigEntity(seller, StrategyType.ESTRATEGIA_A,
                 mapper.write(weights), StrategyStatus.ACTUAL, Instant.now()));
-        holdings.save(new HoldingEntity(seller, player, 5));
+        holdings.crear(new Holding(seller.getId(), player.getId(), 5, null, 0));
 
         String sellRequest = """
                 {"usuarioId":%d,"playerId":%d,"quantity":2,"unitPrice":10.00,"tolerance":0.00}
@@ -226,7 +214,7 @@ class OrderManagementControllerE2ETest {
         weights.put(Metric.TIMES_MAN_OF_THE_MATCH, BigDecimal.valueOf(15));
         strategies.save(new StrategyConfigEntity(superuser, StrategyType.ESTRATEGIA_A,
                 mapper.write(weights), StrategyStatus.ACTUAL, Instant.now()));
-        holdings.save(new HoldingEntity(superuser, player, 2));
+        holdings.crear(new Holding(superuser.getId(), player.getId(), 2, null, 0));
         String request = """
                 {"usuarioId":%d,"playerId":%d,"quantity":2,"unitPrice":10.00,"tolerance":0.00}
                 """.formatted(user.getId(), player.getId());

@@ -31,7 +31,7 @@ class ValuationConfigurationE2ETest {
         HoldingsValuationService holdings = mock(HoldingsValuationService.class);
         ConsultarOrdenesService orderService = mock(ConsultarOrdenesService.class);
         when(holdings.list(7L)).thenReturn(List.of(
-                new Holding(7L, 3L, 100, BigDecimal.valueOf(4))));
+                new Holding(7L, 3L, 100, BigDecimal.valueOf(4), 0)));
 
         MockMvc mockMvc = standaloneSetup(new HoldingControllerRest(
             holdings, new ValuationDtoMapper(), orderService)).build();
@@ -52,7 +52,7 @@ class ValuationConfigurationE2ETest {
         when(weekly.execute(ExecutionType.MANUAL))
                 .thenReturn(new RecalculationSummary("OK", 1, 1, Instant.parse("2026-01-01T00:00:00Z")));
         when(holdings.list(7L)).thenReturn(List.of(
-                new Holding(7L, 3L, 100, new BigDecimal("4.00"))));
+                new Holding(7L, 3L, 100, new BigDecimal("4.00"), 0)));
 
         ValuationDtoMapper mapper = new ValuationDtoMapper();
         MockMvc mockMvc = standaloneSetup(

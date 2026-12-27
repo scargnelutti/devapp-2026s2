@@ -1,8 +1,8 @@
 package com.dappunq.service;
 
+import com.dappunq.model.valuation.Holding;
 import com.dappunq.persistence.HoldingRepository;
 import com.dappunq.persistence.PlayerRepository;
-import com.dappunq.persistence.entities.HoldingEntity;
 import com.dappunq.persistence.entities.PlayerEntity;
 import com.dappunq.persistence.entities.UserEntity;
 import org.springframework.stereotype.Service;
@@ -27,14 +27,14 @@ public class InitialHoldingsService {
     }
 
     @Transactional
-    public HoldingEntity initializeHoldingForPlayer(PlayerEntity player, UserEntity superuser) {
+    public Holding initializeHoldingForPlayer(PlayerEntity player, UserEntity superuser) {
         return holdingRepository.findByUserIdAndPlayerId(superuser.getId(), player.getId())
-                .orElseGet(() -> holdingRepository.save(new HoldingEntity(
-                    superuser,
-                    player,
+                .orElseGet(() -> holdingRepository.crear(new Holding(
+                    superuser.getId(),
+                    player.getId(),
                     INITIAL_TOKENS_PER_PLAYER,
-                    BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP)
-                )));
+                    BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP),
+                    0)));
     }
 
     @Transactional
@@ -53,12 +53,12 @@ public class InitialHoldingsService {
 
     private void saveHoldingIfNotExists(UserEntity superuser, PlayerEntity player, boolean exists) {
         if (!exists) {
-            holdingRepository.save(new HoldingEntity(
-                superuser,
-                player,
+            holdingRepository.crear(new Holding(
+                superuser.getId(),
+                player.getId(),
                 INITIAL_TOKENS_PER_PLAYER,
-                BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP)
-            ));
+                BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP),
+                0));
         }
     }
 }

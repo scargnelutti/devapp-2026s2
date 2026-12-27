@@ -7,6 +7,7 @@ import com.dappunq.model.order.EstadoOrden;
 import com.dappunq.model.order.Orden;
 import com.dappunq.model.order.TipoOperacionOrden;
 import com.dappunq.model.order.exception.OrdenException;
+import com.dappunq.model.valuation.Holding;
 import com.dappunq.model.valuation.Metric;
 import com.dappunq.model.valuation.StrategyStatus;
 import com.dappunq.model.valuation.StrategyType;
@@ -93,7 +94,7 @@ class OrderMarketIntegrationTest {
         buyer = userWithStrategy("buyer");
         seller = userWithStrategy("seller");
         player = createPlayer();
-        holdings.save(new HoldingEntity(seller, player, 10, new BigDecimal("5.00")));
+        holdings.crear(new Holding(seller.getId(), player.getId(), 10, new BigDecimal("5.00"), 0));
     }
 
     @Test
@@ -110,8 +111,8 @@ class OrderMarketIntegrationTest {
         assertEquals(BigDecimal.ZERO.setScale(2), user(buyer.getId()).getCreditosBloqueados());
         assertEquals(0, user(seller.getId()).getCreditosDisponibles().compareTo(new BigDecimal("160.00")));
 
-        HoldingEntity buyerHolding = holdings.findByUserIdAndPlayerId(buyer.getId(), player.getId()).orElseThrow();
-        HoldingEntity sellerHolding = holdings.findByUserIdAndPlayerId(seller.getId(), player.getId()).orElseThrow();
+        Holding buyerHolding = holdings.findByUserIdAndPlayerId(buyer.getId(), player.getId()).orElseThrow();
+        Holding sellerHolding = holdings.findByUserIdAndPlayerId(seller.getId(), player.getId()).orElseThrow();
         assertEquals(3, buyerHolding.getTokens());
         assertNotEquals(new BigDecimal("21.00"), buyerHolding.getValorUnitario());
         assertEquals(7, sellerHolding.getTokens());
@@ -179,7 +180,7 @@ class OrderMarketIntegrationTest {
                 .orElseThrow().getTokensBloqueados());
 
         UserEntity withoutStrategy = users.save(new UserEntity("seller_without_strategy", "seller-no-strategy@example.com", "password"));
-        holdings.save(new HoldingEntity(withoutStrategy, player, 5));
+        holdings.crear(new Holding(withoutStrategy.getId(), player.getId(), 5, null, 0));
         var sinEstrategiaRequest = request(withoutStrategy, 1, "10.00", "0.00");
         assertThrows(OrdenException.class, () -> crearVenta(sinEstrategiaRequest));
         assertEquals(0, holdings.findByUserIdAndPlayerId(withoutStrategy.getId(), player.getId())
@@ -236,7 +237,7 @@ class OrderMarketIntegrationTest {
     @Test
     void superuserLiquidezTienePrioridadSiHayTokensLibres() {
         UserEntity superuser = userWithStrategy("superuser");
-        holdings.save(new HoldingEntity(superuser, player, 5));
+        holdings.crear(new Holding(superuser.getId(), player.getId(), 5, null, 0));
 
         var executedBuy = crearCompra(request(buyer, 2, "15.00", "1.00"));
 
@@ -249,7 +250,7 @@ class OrderMarketIntegrationTest {
     @Test
     void superuserSinInventarioSuficienteNoCreaVentaYNoSeAutoCoincide() {
         UserEntity superuser = userWithStrategy("superuser");
-        holdings.save(new HoldingEntity(superuser, player, 1));
+        holdings.crear(new Holding(superuser.getId(), player.getId(), 1, null, 0));
 
         var pendingBuy = crearCompra(request(buyer, 2, "15.00", "1.00"));
         assertEquals(EstadoOrden.PENDIENTE, pendingBuy.getEstado());
@@ -287,7 +288,7 @@ class OrderMarketIntegrationTest {
     @Test
     void unaCompraConDescuentoTieneUnPrecioLiquidadoMenorAlDeLaContraparte() {
         UserEntity superuser = userWithStrategy("superuser");
-        holdings.save(new HoldingEntity(superuser, player, 2));
+        holdings.crear(new Holding(superuser.getId(), player.getId(), 2, null, 0));
 
         Orden compra = crearCompra(request(buyer, 1, "1.00", "0.00"));
         assertEquals(EstadoOrden.EJECUTADA, compra.getEstado());
@@ -307,7 +308,7 @@ class OrderMarketIntegrationTest {
     @Test
     void habiendoDosComprasPendientesSoloSeAplicaDescuentoALaPrimeraEnEjecutarse() {
         UserEntity superuser = userWithStrategy("superuser");
-        holdings.save(new HoldingEntity(superuser, player, 4));
+        holdings.crear(new Holding(superuser.getId(), player.getId(), 4, null, 0));
         crearCompra(request(buyer, 4, "1.00", "0.00"));
         invitacionService.invitar(buyer.getId(), "antonio@example.com");
         UserEntity invitado = userWithStrategy("antonio");

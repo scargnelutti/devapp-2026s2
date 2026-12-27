@@ -115,4 +115,28 @@ public class HoldingEntity {
         this.tokens = cantidad;
         this.tokensBloqueados = bloqueados;
     }
+
+    public void setUser(UserEntity user) {
+        this.user = user;
+    }
+
+    public void setPlayer(PlayerEntity player) {
+        this.player = player;
+    }
+
+    public void setTokens(Integer tokens) {
+        this.tokens = tokens;
+    }
+
+    public void setTokensBloqueados(Integer tokensBloqueados) {
+        this.tokensBloqueados = tokensBloqueados;
+    }
+
+    public void setValorTotal(BigDecimal valorTotal) {
+        this.valorTotal = valorTotal;
+    }
+
+    public void setValorUnitario(BigDecimal valorUnitario) {
+        this.valorUnitario = valorUnitario;
+    }
 }
