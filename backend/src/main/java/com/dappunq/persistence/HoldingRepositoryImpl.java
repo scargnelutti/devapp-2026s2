@@ -2,6 +2,8 @@ package com.dappunq.persistence;
 
 import com.dappunq.model.valuation.Holding;
 import com.dappunq.persistence.entities.HoldingEntity;
+import com.dappunq.persistence.entities.PlayerEntity;
+import com.dappunq.persistence.entities.UserEntity;
 import org.springframework.stereotype.Repository;
 
 import java.math.BigDecimal;
@@ -13,10 +15,14 @@ public class HoldingRepositoryImpl implements HoldingRepository {
 
     private final JpaHoldingRepository repository;
     private final HoldingMapper mapper;
+    private final JpaUserEntityRepository userRepository;
+    private final PlayerRepository playerRepository;
 
-    public HoldingRepositoryImpl(JpaHoldingRepository repository, HoldingMapper mapper) {
+    public HoldingRepositoryImpl(JpaHoldingRepository repository, HoldingMapper mapper, JpaUserEntityRepository userRepository, PlayerRepository playerRepository) {
         this.repository = repository;
         this.mapper = mapper;
+        this.userRepository = userRepository;
+        this.playerRepository = playerRepository;
     }
 
     @Override
@@ -48,7 +54,10 @@ public class HoldingRepositoryImpl implements HoldingRepository {
 
     @Override
     public Holding crear(Holding holding) {
-        return mapper.aModelo(repository.save(mapper.desdeModelo(holding)));
+        UserEntity user = userRepository.getReferenceById(holding.getUsuarioId());
+        PlayerEntity player = playerRepository.getReferenceById(holding.getJugadorId());
+
+        return mapper.aModelo(repository.save(mapper.desdeModelo(holding, user, player)));
     }
 
     @Override
@@ -72,7 +81,10 @@ public class HoldingRepositoryImpl implements HoldingRepository {
     public Holding actualizar(Holding holding) {
         HoldingEntity entity = repository.findById(holding.getId())
                 .orElseThrow(() -> new IllegalArgumentException("Holding not found with id: " + holding.getId()));
-        HoldingEntity updatedEntity = mapper.actualizarDesdeModelo(entity, holding);
+        UserEntity user = userRepository.getReferenceById(holding.getUsuarioId());
+        PlayerEntity player = playerRepository.getReferenceById(holding.getJugadorId());
+
+        HoldingEntity updatedEntity = mapper.actualizarDesdeModelo(entity, holding, user, player);
         return mapper.aModelo(repository.save(updatedEntity));
     }
 
