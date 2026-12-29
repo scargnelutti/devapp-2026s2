@@ -1,6 +1,5 @@
 package com.dappunq.persistence;
 
-import com.dappunq.model.valuation.Holding;
 import com.dappunq.persistence.entities.HoldingEntity;
 import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;

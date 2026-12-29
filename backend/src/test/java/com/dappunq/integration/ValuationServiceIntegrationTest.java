@@ -7,13 +7,11 @@ import com.dappunq.model.valuation.*;
 import com.dappunq.persistence.*;
 import com.dappunq.persistence.entities.*;
 import com.dappunq.service.ValuationService;
-import com.dappunq.service.ValuationServiceImpl;
-import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
-import org.springframework.context.annotation.Import;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.testcontainers.junit.jupiter.Container;
@@ -30,9 +28,8 @@ import static com.dappunq.config.TestcontainersConfig.POSTGRES_IMAGE;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-@DataJpaTest
+@SpringBootTest
 @Testcontainers
-@Import({ValuationServiceImpl.class, ValuationPersistenceMapper.class, TestUtils.class})
 class ValuationServiceIntegrationTest {
 
     @Autowired
@@ -77,7 +74,7 @@ class ValuationServiceIntegrationTest {
     private ValuationPersistenceMapper mapper;
 
     @Autowired
-    private EntityManager entityManager;
+    private JdbcClient jdbcClient;
 
     private UserEntity user;
     private UserEntity otherUser;
@@ -212,9 +209,9 @@ class ValuationServiceIntegrationTest {
     }
 
     private void setExecutionTime(ValuationEntity valuation, Instant executionTime) {
-        entityManager.createNativeQuery("UPDATE valuaciones SET ejecutado_en = :executionTime WHERE id = :id")
-                .setParameter("executionTime", Timestamp.from(executionTime))
-                .setParameter("id", valuation.getId())
-                .executeUpdate();
+        jdbcClient.sql("UPDATE valuaciones SET ejecutado_en = :executionTime WHERE id = :id")
+            .param("executionTime", Timestamp.from(executionTime))
+            .param("id", valuation.getId())
+            .update();
     }
 }
