@@ -7,6 +7,7 @@ import java.util.Set;
 public record StrategyConfig(StrategyType tipo, Map<Metric, BigDecimal> weights) {
 
     public StrategyConfig {
+        // TODO: poner validate primero
         weights = Map.copyOf(weights);
         validate(tipo, weights);
     }
