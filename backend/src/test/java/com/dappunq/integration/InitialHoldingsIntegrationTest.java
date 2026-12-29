@@ -113,7 +113,7 @@ class InitialHoldingsIntegrationTest {
         assertEquals(100, holding.getTokens());
         assertEquals(2, holding.getValorUnitario().scale());
         assertEquals(1, valuationRepository.findAll().stream()
-                .filter(history -> history.getUser().getId().equals(superuser.getId()))
+                .filter(v -> v.getUsuarioId().equals(superuser.getId()))
                 .count());
     }
 }

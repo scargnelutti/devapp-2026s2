@@ -39,7 +39,7 @@ public class ValuationServiceImpl implements ValuationService {
 
     @Override
     public Valuation getCurrentValuation(Long userId, Long playerId) {
-        Optional<ValuationEntity> optionalValuation = valuationRepository.findCurrentByUserAndPlayer(userId, playerId);
+        Optional<Valuation> optionalValuation = valuationRepository.findCurrentByUserAndPlayer(userId, playerId);
         if (optionalValuation.isEmpty()) {
             NormalizationContext context = currentNormalizationContext();
             if (context.isEmpty()) {
@@ -57,29 +57,24 @@ public class ValuationServiceImpl implements ValuationService {
                 .orElseThrow(() -> new ValuationDomainException("No strategy config found for userId: " + userId));
             BigDecimal v = calculator.calculate(mapper.toSnapshot(player),
                 new StrategyConfig(strategyConfig.getTipoEstrategia(), mapper.read(strategyConfig.getPesos())), context, BigDecimal.ZERO);
-            ValuationEntity result = valuationRepository.save(new ValuationEntity(user, player,
+            return valuationRepository.crear(new Valuation(user.getId(), player.getId(),
                 v.setScale(2, RoundingMode.HALF_UP),
-                strategyConfig.getTipoEstrategia(), ExecutionType.MANUAL));
-            return mapper.toModel(result);
+                strategyConfig.getTipoEstrategia(), Instant.now(), ExecutionType.MANUAL, true));
         }
-        return mapper.toModel(optionalValuation.get());
+        return optionalValuation.get();
     }
 
     @Override
     public Valuation getClosestValuation(Long userId, Long playerId, Instant date) {
         return valuationRepository.findClosestByUserAndPlayerAndDate(userId, playerId, date)
-                .map(mapper::toModel)
-                .orElseThrow(() ->
-                    new RuntimeException("No closest valuation found for userId: " + userId +
-                        ", playerId: " + playerId + ", and date: " + date));
+            .orElseThrow(() ->
+                new RuntimeException("No closest valuation found for userId: " + userId +
+                    ", playerId: " + playerId + ", and date: " + date));
     }
 
     @Override
     public List<Valuation> getAllValuationsForPlayer(Long userId, Long playerId) {
-        return valuationRepository.findAllByUserAndPlayer(userId, playerId)
-                .stream()
-                .map(mapper::toModel)
-                .toList();
+        return valuationRepository.findAllByUserAndPlayer(userId, playerId);
     }
 
     private NormalizationContext currentNormalizationContext() {

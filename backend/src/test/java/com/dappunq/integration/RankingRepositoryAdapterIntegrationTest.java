@@ -3,10 +3,7 @@ package com.dappunq.integration;
 import com.dappunq.TestUtils;
 import com.dappunq.adapter.RankingRepositoryAdapter;
 import com.dappunq.model.ranking.RankingFiltros;
-import com.dappunq.model.valuation.ExecutionType;
-import com.dappunq.model.valuation.Holding;
-import com.dappunq.model.valuation.StrategyStatus;
-import com.dappunq.model.valuation.StrategyType;
+import com.dappunq.model.valuation.*;
 import com.dappunq.persistence.*;
 import com.dappunq.persistence.entities.*;
 import org.junit.jupiter.api.BeforeEach;
@@ -78,10 +75,10 @@ class RankingRepositoryAdapterIntegrationTest {
             "{}", StrategyStatus.ACTUAL, Instant.now()));
         configurations.save(new StrategyConfigEntity(inversorB, StrategyType.ESTRATEGIA_B,
             "{}", StrategyStatus.ACTUAL, Instant.now()));
-        valuations.save(new ValuationEntity(inversor, jugador, BigDecimal.valueOf(12.50),
-            StrategyType.ESTRATEGIA_A, ExecutionType.MANUAL));
-        valuations.save(new ValuationEntity(inversorB, jugador, BigDecimal.valueOf(11.00),
-            StrategyType.ESTRATEGIA_B, ExecutionType.MANUAL));
+        valuations.crear(new Valuation(inversor.getId(), jugador.getId(), BigDecimal.valueOf(12.50),
+            StrategyType.ESTRATEGIA_A, Instant.now(), ExecutionType.MANUAL, false));
+        valuations.crear(new Valuation(inversorB.getId(), jugador.getId(), BigDecimal.valueOf(11.00),
+            StrategyType.ESTRATEGIA_B, Instant.now(), ExecutionType.MANUAL, false));
 
         var adapter = new RankingRepositoryAdapter(jdbcClient);
         var pagina = adapter.buscar(new RankingFiltros("Premier League", "Arsenal", "Forward", 1, 20));

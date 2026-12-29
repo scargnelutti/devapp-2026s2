@@ -97,7 +97,7 @@ class WeeklyValuationServiceTest {
         Holding holding = new Holding(userWithStrategy.getId(), player.getId(), 100, null, 0);
         when(holdingRepository.findByUserId(1L)).thenReturn(List.of(holding));
 
-        ValuationEntity valuation = new ValuationEntity(userWithStrategy, player, BigDecimal.ONE, StrategyType.ESTRATEGIA_A, ExecutionType.DOMINICAL);
+        Valuation valuation = new Valuation(userWithStrategy.getId(), player.getId(), BigDecimal.ONE, StrategyType.ESTRATEGIA_A, Instant.now(), ExecutionType.DOMINICAL, true);
         when(valuationRepository.findCurrentByUserAndPlayer(1L, 10L)).thenReturn(Optional.of(valuation));
 
         RecalculationSummary result = service.execute(ExecutionType.DOMINICAL);
@@ -121,7 +121,7 @@ class WeeklyValuationServiceTest {
 
         verify(playerRepository, never()).findAll();
         verify(holdingRepository, never()).crear(any());
-        verify(valuationRepository, never()).save(any());
+        verify(valuationRepository, never()).crear(any());
     }
 
     @Test
@@ -146,7 +146,7 @@ class WeeklyValuationServiceTest {
         Holding holding = new Holding(userWithStrategy.getId(), player.getId(), 100, null, 0);
         when(holdingRepository.findByUserId(1L)).thenReturn(List.of(holding));
 
-        ValuationEntity valuation = new ValuationEntity(userWithStrategy, player, BigDecimal.ONE, StrategyType.ESTRATEGIA_A, ExecutionType.DOMINICAL);
+        Valuation valuation = new Valuation(userWithStrategy.getId(), player.getId(), BigDecimal.ONE, StrategyType.ESTRATEGIA_A, Instant.now(), ExecutionType.DOMINICAL, true);
         when(valuationRepository.findCurrentByUserAndPlayer(1L, 10L)).thenReturn(Optional.of(valuation));
 
         RecalculationSummary result = service.execute(ExecutionType.DOMINICAL);
@@ -171,7 +171,7 @@ class WeeklyValuationServiceTest {
         Holding holding = new Holding(userWithStrategy.getId(), player.getId(), 100, null, 0);
         when(holdingRepository.findByUserId(1L)).thenReturn(List.of(holding));
 
-        ValuationEntity valuation = new ValuationEntity(userWithStrategy, player, BigDecimal.ONE, StrategyType.ESTRATEGIA_A, ExecutionType.DOMINICAL);
+        Valuation valuation = new Valuation(userWithStrategy.getId(), player.getId(), BigDecimal.ONE, StrategyType.ESTRATEGIA_A, Instant.now(), ExecutionType.DOMINICAL, true);
         when(valuationRepository.findCurrentByUserAndPlayer(1L, 10L)).thenReturn(Optional.of(valuation));
 
         service.execute(ExecutionType.DOMINICAL);
@@ -195,7 +195,7 @@ class WeeklyValuationServiceTest {
         Holding holding = new Holding(userWithStrategy.getId(), player.getId(), 100, BigDecimal.valueOf(3), 0);
         when(holdingRepository.findByUserId(1L)).thenReturn(List.of(holding));
 
-        ValuationEntity valuation = new ValuationEntity(userWithStrategy, player, BigDecimal.ONE, StrategyType.ESTRATEGIA_A, ExecutionType.DOMINICAL);
+        Valuation valuation = new Valuation(userWithStrategy.getId(), player.getId(), BigDecimal.ONE, StrategyType.ESTRATEGIA_A, Instant.now(), ExecutionType.DOMINICAL, true);
         when(valuationRepository.findCurrentByUserAndPlayer(1L, 10L)).thenReturn(Optional.of(valuation));
 
         service.execute(ExecutionType.DOMINICAL);

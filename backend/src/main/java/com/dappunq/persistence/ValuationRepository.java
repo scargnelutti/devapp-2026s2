@@ -1,6 +1,6 @@
 package com.dappunq.persistence;
 
-import com.dappunq.persistence.entities.ValuationEntity;
+import com.dappunq.model.valuation.Valuation;
 
 import java.time.Instant;
 import java.util.List;
@@ -8,31 +8,31 @@ import java.util.Optional;
 
 public interface ValuationRepository {
 
-    List<ValuationEntity> findHistoricalByUser(Long userId);
+    List<Valuation> findHistoricalByUser(Long userId);
 
-    Optional<ValuationEntity> findCurrentByUserAndPlayer(
+    Optional<Valuation> findCurrentByUserAndPlayer(
         Long userId,
         Long playerId
     );
 
-    List<ValuationEntity> findAllCurrent();
+    List<Valuation> findAllCurrent();
 
-    List<ValuationEntity> findAllHistorical();
+    List<Valuation> findAllHistorical();
 
-    List<ValuationEntity> findAllByUserAndPlayer(
+    List<Valuation> findAllByUserAndPlayer(
         Long userId,
         Long playerId
     );
 
-    Optional<ValuationEntity> findClosestByUserAndPlayerAndDate(
+    Optional<Valuation> findClosestByUserAndPlayerAndDate(
         Long userId,
         Long playerId,
         Instant date
     );
 
-    ValuationEntity save(ValuationEntity valuationEntity);
+    Valuation crear(Valuation valuation);
 
-    ValuationEntity saveAndFlush(ValuationEntity valuacionActual);
+    List<Valuation> findAll();
 
-    List<ValuationEntity> findAll();
+    Valuation actualizar(Valuation valuation);
 }

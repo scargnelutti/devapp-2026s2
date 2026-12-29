@@ -43,12 +43,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @Testcontainers
 class HoldingsInvariantE2ETest {
+
     @Autowired
     private TestUtils testUtils;
 
-
     @Container
-
     static PostgreSQLContainer postgres = new PostgreSQLContainer(POSTGRES_IMAGE);
 
     @DynamicPropertySource
@@ -108,15 +107,6 @@ class HoldingsInvariantE2ETest {
         testUtils.cleanDatabase();
         mockMvc = MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
 
-        // TODO: ver si hacer un cleanDatabase() especializado
-//        valuationRepository.deleteAll();
-//        holdingRepository.deleteAll();
-//        strategyConfigRepository.deleteAll();
-//        playerRepository.deleteAll();
-//        teamRepository.deleteAll();
-//        leagueRepository.deleteAll();
-//        userRepository.deleteAll();
-
         doNothing().when(scrapingService).scrape(anyInt());
 
         user = userRepository.save(new UserEntity("invariant_user", "invariant@example.com", passwordEncoder.encode("secret")));
@@ -136,7 +126,7 @@ class HoldingsInvariantE2ETest {
 
         strategyConfigRepository.save(new StrategyConfigEntity(user, StrategyType.ESTRATEGIA_A, mapper.write(weightsA), StrategyStatus.ACTUAL, Instant.now()));
         holdingRepository.crear(new Holding(user.getId(), player.getId(), 100, null, 0));
-        valuationRepository.save(new ValuationEntity(user, player, BigDecimal.ONE, StrategyType.ESTRATEGIA_A, ExecutionType.DOMINICAL));
+        valuationRepository.crear(new Valuation(user.getId(), player.getId(), BigDecimal.ONE, StrategyType.ESTRATEGIA_A, Instant.now(), ExecutionType.DOMINICAL, true));
     }
 
     @Test

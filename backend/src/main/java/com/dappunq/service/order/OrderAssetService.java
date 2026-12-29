@@ -77,7 +77,7 @@ public class OrderAssetService {
             saldo.reservar(orden.precioMaximoTotal());
             actualizarSaldo(usuario, saldo);
 
-            // TODO: habrá que hacer un save del user cuando éste deje de ser Entity
+            // TODO: habrá que hacer un crear del user cuando éste deje de ser Entity
             return;
         }
         Holding holding = tenenciaBloqueada(usuario.getId(), orden.getJugadorId());
@@ -96,7 +96,7 @@ public class OrderAssetService {
             saldo.liberar(orden.precioMaximoTotal());
             actualizarSaldo(usuario, saldo);
 
-            // TODO: habrá que hacer un save del user cuando éste deje de ser Entity
+            // TODO: habrá que hacer un crear del user cuando éste deje de ser Entity
             return;
         }
         Holding holding = tenenciaBloqueada(orden.getUsuarioId(), orden.getJugadorId());

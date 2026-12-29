@@ -29,7 +29,7 @@ public class WeeklyValuationService {
     private final NormalizationRangeRepository normalizationRangeRepository;
     private final PlayerValuationCalculator calculator = new PlayerValuationCalculator();
     private final UserRepository userRepository;
-
+    // TODO: sacar UserRepository
     private final Clock clock = Clock.system(ZoneId.of("America/Argentina/Buenos_Aires"));
 
     public WeeklyValuationService(ScrapingService scrapingService,
@@ -104,17 +104,18 @@ public class WeeklyValuationService {
                 holding.valuate(unitValue);
                 holdingRepository.actualizar(holding);
 
-                ValuationEntity valuacionActual = valuationRepository.findCurrentByUserAndPlayer(holding.getUsuarioId(), holding.getJugadorId())
+                Valuation valuacionActual = valuationRepository.findCurrentByUserAndPlayer(holding.getUsuarioId(), holding.getJugadorId())
                     .orElseThrow(() -> new ValuationDomainException("Si existe la tenencia, entonces debe existir al menos una valuacion"));
 
-                valuacionActual.setIsCurrent(false);
-                valuationRepository.saveAndFlush(valuacionActual);
-                valuationRepository.save(new ValuationEntity(
-                    userRepository.getReferenceById(holding.getUsuarioId()),
-                    playerRepository.getReferenceById(holding.getJugadorId()),
+                valuationRepository.actualizar(new Valuation(
+                    valuacionActual.getId(),
+                    holding.getUsuarioId(),
+                    holding.getJugadorId(),
                     unitValue,
                     domain.tipo(),
-                    executionType
+                    Instant.now(),
+                    executionType,
+                    true
                 ));
                 recalculatedHoldings++;
             }

@@ -78,9 +78,10 @@ public class ValuationPersistenceMapper {
             entity.getUser().getId(),
             entity.getPlayer().getId(),
             entity.getValorUnitario(),
-            entity.getEstrategia(),
+            entity.getTipoEstrategia(),
             entity.getEjecutadoEn(),
-            entity.getTipoEjecucion()
+            entity.getTipoEjecucion(),
+            entity.getIsCurrent()
         );
     }
 }

@@ -122,8 +122,10 @@ class WeeklyValuationIntegrationTest {
         holdingRepository.crear(new Holding(userWithoutStrategy.getId(), player.getId(), 100, null, 0));
 
         // Valuation
-        valuationRepository.save(new ValuationEntity(user1, player, BigDecimal.ONE, StrategyType.ESTRATEGIA_A, null));
-        valuationRepository.save(new ValuationEntity(user2, player, BigDecimal.ONE, StrategyType.ESTRATEGIA_B, null));
+        valuationRepository.crear(new Valuation(user1.getId(), player.getId(), BigDecimal.ONE,
+            StrategyType.ESTRATEGIA_A, Instant.now(), null, true));
+        valuationRepository.crear(new Valuation(user2.getId(), player.getId(), BigDecimal.ONE,
+            StrategyType.ESTRATEGIA_B, Instant.now(), null, true));
     }
 
     @Test
@@ -140,17 +142,17 @@ class WeeklyValuationIntegrationTest {
         assertTrue(strategyConfigRepository.findFirstByUserIdAndEstado(user2.getId(), StrategyStatus.PENDIENTE).isEmpty());
 
         // Verificar historial
-        List<ValuationEntity> historyUser1 = valuationRepository.findHistoricalByUser(user1.getId());
+        List<Valuation> historyUser1 = valuationRepository.findHistoricalByUser(user1.getId());
         assertEquals(1, historyUser1.size());
-        assertEquals(StrategyType.ESTRATEGIA_A, historyUser1.getFirst().getEstrategia());
+        assertEquals(StrategyType.ESTRATEGIA_A, historyUser1.getFirst().getTipoEstrategia());
         assertNotNull(historyUser1.getFirst().getValorUnitario());
 
-        List<ValuationEntity> historyUser2 = valuationRepository.findHistoricalByUser(user2.getId());
+        List<Valuation> historyUser2 = valuationRepository.findHistoricalByUser(user2.getId());
         assertEquals(1, historyUser2.size());
-        assertEquals(StrategyType.ESTRATEGIA_B, historyUser2.getFirst().getEstrategia());
+        assertEquals(StrategyType.ESTRATEGIA_B, historyUser2.getFirst().getTipoEstrategia());
 
         // User sin estrategia no debe tener historial
-        List<ValuationEntity> historyNoStrat = valuationRepository.findHistoricalByUser(userWithoutStrategy.getId());
+        List<Valuation> historyNoStrat = valuationRepository.findHistoricalByUser(userWithoutStrategy.getId());
         assertEquals(0, historyNoStrat.size());
 
         // Idempotencia: reejecutar en la misma ventana no debe duplicar historial ni valuaciones
@@ -159,10 +161,10 @@ class WeeklyValuationIntegrationTest {
         BigDecimal secondUserValue = holdingRepository.findByUserId(user1.getId()).getFirst().getValorUnitario();
         assertTrue(secondUserValue.compareTo(firstUserValue) > 0);
 
-        List<ValuationEntity> totalHistory = valuationRepository.findAllHistorical();
+        List<Valuation> totalHistory = valuationRepository.findAllHistorical();
         assertEquals(4, totalHistory.size());
 
-        List<ValuationEntity> totalValuations = valuationRepository.findAllCurrent();
+        List<Valuation> totalValuations = valuationRepository.findAllCurrent();
         assertEquals(2, totalValuations.size());
     }
 }

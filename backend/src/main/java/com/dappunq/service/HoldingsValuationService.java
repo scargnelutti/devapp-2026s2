@@ -16,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.math.MathContext;
 import java.math.RoundingMode;
+import java.time.Instant;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -71,7 +72,7 @@ public class HoldingsValuationService {
             BigDecimal v = calculator.calculate(playerSnapshot, c, context, h.getValorUnitario());
             h.valuate(v);
             holdings.actualizar(h);
-            valuationRepository.save(new ValuationEntity(userRepository.getReferenceById(user.getId()), player, v, c.tipo(), type));
+            valuationRepository.crear(new Valuation(user.getId(), player.getId(), v, c.tipo(), Instant.now(), type, true));
             n++;
         }
         log.info("Revaluadas {} tenencias para el usuario {} con tipo {}", n, userId, type);

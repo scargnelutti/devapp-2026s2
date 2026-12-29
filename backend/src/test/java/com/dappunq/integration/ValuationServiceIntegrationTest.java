@@ -108,8 +108,8 @@ class ValuationServiceIntegrationTest {
 
     @Test
     void returnsExistingCurrentValuationWithoutCreatingAnother() {
-        valuationRepository.saveAndFlush(new ValuationEntity(
-                user, player, new BigDecimal("42.50"), StrategyType.ESTRATEGIA_B, ExecutionType.DOMINICAL));
+        valuationRepository.crear(new Valuation(
+                user.getId(), player.getId(), new BigDecimal("42.50"), StrategyType.ESTRATEGIA_B, Instant.now(), ExecutionType.DOMINICAL, true));
 
         Valuation result = valuationService.getCurrentValuation(user.getId(), player.getId());
 
@@ -159,13 +159,12 @@ class ValuationServiceIntegrationTest {
 
     @Test
     void returnsTheValuationClosestToTheRequestedDate() {
-        ValuationEntity older = new ValuationEntity(
-                user, player, new BigDecimal("10.00"), StrategyType.ESTRATEGIA_A, ExecutionType.MANUAL);
-        older.setIsCurrent(false);
-        valuationRepository.saveAndFlush(older);
-        ValuationEntity newer = valuationRepository.saveAndFlush(new ValuationEntity(
-                user, player, new BigDecimal("20.00"), StrategyType.ESTRATEGIA_B, ExecutionType.DOMINICAL));
-        setExecutionTime(older, Instant.parse("2025-01-01T00:00:00Z"));
+        Valuation older = new Valuation(
+                user.getId(), player.getId(), new BigDecimal("10.00"), StrategyType.ESTRATEGIA_A, Instant.now(), ExecutionType.MANUAL, false);
+        Valuation olderSaved = valuationRepository.crear(older);
+        Valuation newer = valuationRepository.actualizar(new Valuation(olderSaved.getId(),
+                user.getId(), player.getId(), new BigDecimal("20.00"), StrategyType.ESTRATEGIA_B, Instant.now(), ExecutionType.DOMINICAL, true));
+        setExecutionTime(olderSaved, Instant.parse("2025-01-01T00:00:00Z"));
         setExecutionTime(newer, Instant.parse("2025-01-08T00:00:00Z"));
 
         Valuation result = valuationService.getClosestValuation(
@@ -189,17 +188,17 @@ class ValuationServiceIntegrationTest {
 
     @Test
     void returnsPlayerValuationsNewestFirstAndAnEmptyListWhenNoneMatch() {
-        ValuationEntity older = new ValuationEntity(
-                user, player, new BigDecimal("10.00"), StrategyType.ESTRATEGIA_A, ExecutionType.MANUAL);
-        older.setIsCurrent(false);
-        valuationRepository.saveAndFlush(older);
-        ValuationEntity newer = valuationRepository.saveAndFlush(new ValuationEntity(
-                user, player, new BigDecimal("20.00"), StrategyType.ESTRATEGIA_B, ExecutionType.DOMINICAL));
-        valuationRepository.saveAndFlush(new ValuationEntity(
-                otherUser, player, new BigDecimal("99.00"), StrategyType.ESTRATEGIA_A, ExecutionType.MANUAL));
-        valuationRepository.saveAndFlush(new ValuationEntity(
-                user, otherPlayer, new BigDecimal("88.00"), StrategyType.ESTRATEGIA_A, ExecutionType.MANUAL));
-        setExecutionTime(older, Instant.parse("2025-01-01T00:00:00Z"));
+        Valuation older = new Valuation(
+                user.getId(), player.getId(), new BigDecimal("10.00"), StrategyType.ESTRATEGIA_A, Instant.now(), ExecutionType.MANUAL, true);
+        older.marcarComoNoActual();
+        Valuation olderSaved = valuationRepository.crear(older);
+        Valuation newer = valuationRepository.actualizar(new Valuation(olderSaved.getId(),
+                user.getId(), player.getId(), new BigDecimal("20.00"), StrategyType.ESTRATEGIA_B, Instant.now(), ExecutionType.DOMINICAL, true));
+        valuationRepository.crear(new Valuation(
+                otherUser.getId(), player.getId(), new BigDecimal("99.00"), StrategyType.ESTRATEGIA_A, Instant.now(), ExecutionType.MANUAL, true));
+        valuationRepository.crear(new Valuation(
+                user.getId(), otherPlayer.getId(), new BigDecimal("88.00"), StrategyType.ESTRATEGIA_A, Instant.now(), ExecutionType.MANUAL, false));
+        setExecutionTime(olderSaved, Instant.parse("2025-01-01T00:00:00Z"));
         setExecutionTime(newer, Instant.parse("2025-01-08T00:00:00Z"));
 
         assertThat(valuationService.getAllValuationsForPlayer(user.getId(), player.getId()))
@@ -208,7 +207,7 @@ class ValuationServiceIntegrationTest {
         assertThat(valuationService.getAllValuationsForPlayer(user.getId(), 999999L)).isEmpty();
     }
 
-    private void setExecutionTime(ValuationEntity valuation, Instant executionTime) {
+    private void setExecutionTime(Valuation valuation, Instant executionTime) {
         jdbcClient.sql("UPDATE valuaciones SET ejecutado_en = :executionTime WHERE id = :id")
             .param("executionTime", Timestamp.from(executionTime))
             .param("id", valuation.getId())

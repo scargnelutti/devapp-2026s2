@@ -26,7 +26,7 @@ public class ValuationEntity {
     BigDecimal valorUnitario;
 
     @Enumerated(EnumType.STRING)
-    StrategyType estrategia;
+    StrategyType tipoEstrategia;
 
     Instant ejecutadoEn = Instant.now();
 
@@ -43,7 +43,7 @@ public class ValuationEntity {
         this.user = user;
         this.player = player;
         this.valorUnitario = valorUnitario;
-        estrategia = tipoEstrategia;
+        this.tipoEstrategia = tipoEstrategia;
         this.tipoEjecucion = tipoEjecucion;
         this.isCurrent = true;
     }
@@ -61,10 +61,42 @@ public class ValuationEntity {
     }
 
     public BigDecimal getValorUnitario(){return valorUnitario;}
-    public StrategyType getEstrategia(){return estrategia;}
+    public StrategyType getTipoEstrategia(){return tipoEstrategia;}
     public Instant getEjecutadoEn(){return ejecutadoEn;}
     public ExecutionType getTipoEjecucion(){return tipoEjecucion;}
     public void setIsCurrent(boolean current) {
         isCurrent = current;
     }
+    public boolean getIsCurrent() {
+        return isCurrent;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public void setUser(UserEntity user) {
+        this.user = user;
+    }
+
+    public void setPlayer(PlayerEntity player) {
+        this.player = player;
+    }
+
+    public void setValorUnitario(BigDecimal valorUnitario) {
+        this.valorUnitario = valorUnitario;
+    }
+
+    public void setTipoEstrategia(StrategyType estrategia) {
+        this.tipoEstrategia = estrategia;
+    }
+
+    public void setEjecutadoEn(Instant ejecutadoEn) {
+        this.ejecutadoEn = ejecutadoEn;
+    }
+
+    public void setTipoEjecucion(ExecutionType tipoEjecucion) {
+        this.tipoEjecucion = tipoEjecucion;
+    }
+
 }

@@ -79,7 +79,7 @@ class HoldingsValuationServiceTest {
         assertEquals(1, count);
         assertEquals(BigDecimal.valueOf(3.00).setScale(2), holding.getValorUnitario());
         verify(holdings).actualizar(holding);
-        verify(valuationRepository).save(any(ValuationEntity.class));
+        verify(valuationRepository).crear(any(Valuation.class));
     }
 
     @Test
