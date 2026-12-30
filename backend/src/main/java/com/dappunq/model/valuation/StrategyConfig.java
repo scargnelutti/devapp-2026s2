@@ -1,10 +1,12 @@
 package com.dappunq.model.valuation;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.util.Map;
 import java.util.Set;
 
-public record StrategyConfig(StrategyType tipo, Map<Metric, BigDecimal> weights) {
+public record StrategyConfig(Long usuarioId, StrategyType tipo, Map<Metric, BigDecimal> weights, StrategyStatus status,
+                             Instant vigenciaDesde) {
 
     public StrategyConfig {
         // TODO: poner validate primero
@@ -38,5 +40,13 @@ public record StrategyConfig(StrategyType tipo, Map<Metric, BigDecimal> weights)
         if (sum.compareTo(expectedSum) != 0) {
             throw ValuationDomainException.invalidWeights("la suma debe ser " + expectedSum);
         }
+    }
+
+    public Long getUsuarioId() {
+        return this.usuarioId;
+    }
+
+    public StrategyType getTipo() {
+        return tipo;
     }
 }

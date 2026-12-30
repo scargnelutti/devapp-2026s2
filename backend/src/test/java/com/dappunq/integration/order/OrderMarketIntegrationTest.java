@@ -7,10 +7,7 @@ import com.dappunq.model.order.EstadoOrden;
 import com.dappunq.model.order.Orden;
 import com.dappunq.model.order.TipoOperacionOrden;
 import com.dappunq.model.order.exception.OrdenException;
-import com.dappunq.model.valuation.Holding;
-import com.dappunq.model.valuation.Metric;
-import com.dappunq.model.valuation.StrategyStatus;
-import com.dappunq.model.valuation.StrategyType;
+import com.dappunq.model.valuation.*;
 import com.dappunq.persistence.*;
 import com.dappunq.persistence.entities.*;
 import com.dappunq.persistence.order.JpaOrdenEntityRepository;
@@ -357,8 +354,8 @@ class OrderMarketIntegrationTest {
         weights.put(Metric.PASS_SUCCESS_PERCENTAGE, BigDecimal.valueOf(15));
         weights.put(Metric.AERIALS_WON, BigDecimal.valueOf(15));
         weights.put(Metric.TIMES_MAN_OF_THE_MATCH, BigDecimal.valueOf(15));
-        strategies.save(new StrategyConfigEntity(user, StrategyType.ESTRATEGIA_A,
-                valuationMapper.write(weights), StrategyStatus.ACTUAL, Instant.now()));
+        strategies.crear(new StrategyConfig(user.getId(), StrategyType.ESTRATEGIA_A,
+                weights, StrategyStatus.ACTUAL, Instant.now()));
         return user;
     }
 

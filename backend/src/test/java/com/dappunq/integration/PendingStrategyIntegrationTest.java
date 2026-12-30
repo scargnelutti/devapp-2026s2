@@ -18,6 +18,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -73,9 +74,11 @@ class PendingStrategyIntegrationTest {
         weightsA.put(Metric.PASS_SUCCESS_PERCENTAGE, BigDecimal.valueOf(15));
         weightsA.put(Metric.AERIALS_WON, BigDecimal.valueOf(15));
         weightsA.put(Metric.TIMES_MAN_OF_THE_MATCH, BigDecimal.valueOf(15));
+        Long usuarioId = user.getId();
 
         // 1. Primera configuración -> ACTUAL
-        StrategyState first = strategyService.configure(user.getId(), new StrategyConfig(StrategyType.ESTRATEGIA_A, weightsA));
+        StrategyState first = strategyService.configure(usuarioId, new StrategyConfig(usuarioId,
+            StrategyType.ESTRATEGIA_A, weightsA, StrategyStatus.ACTUAL, Instant.now()));
         assertEquals(StrategyStatus.ACTUAL, first.getEstadoActual());
         assertNotNull(first.getVigenteDesdeActual());
 
@@ -86,18 +89,20 @@ class PendingStrategyIntegrationTest {
         weightsB.put(Metric.APPEARANCES, BigDecimal.valueOf(20));
 
         // 2. Segunda configuración -> PENDIENTE
-        StrategyState second = strategyService.configure(user.getId(), new StrategyConfig(StrategyType.ESTRATEGIA_B, weightsB));
+        StrategyState second = strategyService.configure(usuarioId, new StrategyConfig(usuarioId,
+            StrategyType.ESTRATEGIA_B, weightsB, StrategyStatus.PENDIENTE, Instant.now()));
         assertEquals(StrategyStatus.PENDIENTE, second.getEstadoPendiente());
         assertNotNull(second.getVigenteDesdePendiente());
 
         // 3. Tercera configuración -> Reemplaza PENDIENTE
         weightsA.put(Metric.GOALS, BigDecimal.valueOf(40));
         weightsA.put(Metric.ASSISTS, BigDecimal.valueOf(15));
-        StrategyState third = strategyService.configure(user.getId(), new StrategyConfig(StrategyType.ESTRATEGIA_A, weightsA));
+        StrategyState third = strategyService.configure(usuarioId, new StrategyConfig(usuarioId,
+            StrategyType.ESTRATEGIA_A, weightsA, StrategyStatus.PENDIENTE, Instant.now()));
         assertEquals(StrategyStatus.PENDIENTE, third.getEstadoPendiente());
 
         // Validar unicidad en base de datos: exactamente 1 ACTUAL y exactamente 1 PENDIENTE
-        List<StrategyConfigEntity> allUserConfigs = strategyConfigRepository.findAllByUserId(user.getId());
+        List<StrategyConfigEntity> allUserConfigs = strategyConfigRepository.findAllByUserId(usuarioId);
         assertEquals(2, allUserConfigs.size());
 
         long pendingCount = allUserConfigs.stream().filter(c -> c.getEstado() == StrategyStatus.PENDIENTE).count();
@@ -105,7 +110,7 @@ class PendingStrategyIntegrationTest {
         assertEquals(1, pendingCount);
         assertEquals(1, actualCount);
 
-        StrategyConfigEntity currentPending = strategyConfigRepository.findFirstByUserIdAndEstado(user.getId(), StrategyStatus.PENDIENTE).orElseThrow();
+        StrategyConfigEntity currentPending = strategyConfigRepository.findFirstByUserIdAndEstado(usuarioId, StrategyStatus.PENDIENTE).orElseThrow();
         assertEquals(StrategyType.ESTRATEGIA_A, currentPending.getTipoEstrategia());
     }
 }

@@ -52,7 +52,7 @@ class PlayerValuationCalculatorTest {
     @Test
     @DisplayName("Normalizacion [0,1]: el jugador con minimos obtiene 0.00 y el de maximos 1.00")
     void normalizacionExtremos() {
-        StrategyConfig configA = new StrategyConfig(StrategyType.ESTRATEGIA_A, weightsA);
+        StrategyConfig configA = new StrategyConfig(null, StrategyType.ESTRATEGIA_A, weightsA, null, null);
 
         PlayerSnapshot minPlayer = new PlayerSnapshot(1L, "Forward", 0, 0, 50.0f, 0.0f, 0, 0, 0);
         PlayerSnapshot maxPlayer = new PlayerSnapshot(2L, "Forward", 20, 10, 100.0f, 10.0f, 5, 1000, 20);
@@ -68,7 +68,7 @@ class PlayerValuationCalculatorTest {
     @Test
     @DisplayName("Normalizacion [0,1]: jugador intermedio calcula valor proporcional")
     void normalizacionIntermedia() {
-        StrategyConfig configA = new StrategyConfig(StrategyType.ESTRATEGIA_A, weightsA);
+        StrategyConfig configA = new StrategyConfig(null, StrategyType.ESTRATEGIA_A, weightsA, null, null);
 
         PlayerSnapshot p1 = new PlayerSnapshot(1L, "Midfielder", 0, 0, 0.0f, 0.0f, 0, 0, 0);
         PlayerSnapshot p2 = new PlayerSnapshot(2L, "Midfielder", 10, 10, 100.0f, 10.0f, 10, 1000, 20);
@@ -84,7 +84,7 @@ class PlayerValuationCalculatorTest {
     @Test
     @DisplayName("Metricas faltantes (null) se normalizan a 0 y el jugador sigue siendo valuado")
     void metricasFaltantesNormalizanEnCero() {
-        StrategyConfig configA = new StrategyConfig(StrategyType.ESTRATEGIA_A, weightsA);
+        StrategyConfig configA = new StrategyConfig(null, StrategyType.ESTRATEGIA_A, weightsA, null, null);
 
         PlayerSnapshot p1 = new PlayerSnapshot(1L, "Forward", 0, 0, 50.0f, 0.0f, 0, 100, 5);
         PlayerSnapshot p2 = new PlayerSnapshot(2L, "Forward", 10, 10, 100.0f, 10.0f, 10, 200, 10);
@@ -100,7 +100,7 @@ class PlayerValuationCalculatorTest {
     @Test
     @DisplayName("Cuando todos los valores disponibles son iguales (min == max), la metrica normalizada es 0 para evitar division por cero")
     void todosValoresIgualesNormalizanEnCero() {
-        StrategyConfig configA = new StrategyConfig(StrategyType.ESTRATEGIA_A, weightsA);
+        StrategyConfig configA = new StrategyConfig(null, StrategyType.ESTRATEGIA_A, weightsA, null, null);
 
         // All players have identical goals (5)
         PlayerSnapshot p1 = new PlayerSnapshot(1L, "Forward", 5, 0, 50.0f, 0.0f, 0, 0, 0);
@@ -115,7 +115,7 @@ class PlayerValuationCalculatorTest {
     @Test
     @DisplayName("Regla Defender en Estrategia B: suma 5% (0.05) solo si position es Defender")
     void reglaDefenderEnEstrategiaB() {
-        StrategyConfig configB = new StrategyConfig(StrategyType.ESTRATEGIA_B, weightsB);
+        StrategyConfig configB = new StrategyConfig(null, StrategyType.ESTRATEGIA_B, weightsB, null, null);
 
         PlayerSnapshot defenderMin = new PlayerSnapshot(1L, "Defender", 0, 0, 50.0f, 0.0f, 0, 100, 5);
         PlayerSnapshot forwardMin = new PlayerSnapshot(2L, "Forward", 0, 0, 50.0f, 0.0f, 0, 100, 5);
@@ -139,7 +139,7 @@ class PlayerValuationCalculatorTest {
     @Test
     @DisplayName("Regla Defender NO aplica en Estrategia A")
     void reglaDefenderNoAplicaEnEstrategiaA() {
-        StrategyConfig configA = new StrategyConfig(StrategyType.ESTRATEGIA_A, weightsA);
+        StrategyConfig configA = new StrategyConfig(null, StrategyType.ESTRATEGIA_A, weightsA, null, null);
 
         PlayerSnapshot defender = new PlayerSnapshot(1L, "Defender", 0, 0, 50.0f, 0.0f, 0, 0, 0);
         PlayerSnapshot other = new PlayerSnapshot(2L, "Forward", 10, 10, 100.0f, 10.0f, 10, 0, 0);
@@ -153,7 +153,7 @@ class PlayerValuationCalculatorTest {
     @Test
     @DisplayName("Redondeo monetario a dos decimales con HALF_UP")
     void redondeoMonetarioADosDecimales() {
-        StrategyConfig configA = new StrategyConfig(StrategyType.ESTRATEGIA_A, weightsA);
+        StrategyConfig configA = new StrategyConfig(null, StrategyType.ESTRATEGIA_A, weightsA, null, null);
 
         // Range min 0, max 10
         PlayerSnapshot pMin = new PlayerSnapshot(1L, "Forward", 0, 0, 0f, 0f, 0, 0, 0);
@@ -188,7 +188,7 @@ class PlayerValuationCalculatorTest {
     @Test
     @DisplayName("Snapshot vacio o parametros nulos retornan 0.00")
     void casosBordeRetornanCero() {
-        StrategyConfig configA = new StrategyConfig(StrategyType.ESTRATEGIA_A, weightsA);
+        StrategyConfig configA = new StrategyConfig(null, StrategyType.ESTRATEGIA_A, weightsA, null, null);
         PlayerSnapshot p = new PlayerSnapshot(1L, "Forward", 10, 5, 80f, 3f, 2, 500, 10);
 
         assertEquals(new BigDecimal("0.00"), calculate(null, configA, List.of(p), BigDecimal.ZERO));
@@ -200,7 +200,7 @@ class PlayerValuationCalculatorTest {
     @Test
     @DisplayName("La valuacion acumula el valor base y aplica factor escala 2")
     void formulaAcumulativa() {
-        StrategyConfig configA = new StrategyConfig(StrategyType.ESTRATEGIA_A, weightsA);
+        StrategyConfig configA = new StrategyConfig(null, StrategyType.ESTRATEGIA_A, weightsA, null, null);
         PlayerSnapshot min = new PlayerSnapshot(1L, "Forward", 0, 0, 0f, 0f, 0, 0, 0);
         PlayerSnapshot max = new PlayerSnapshot(2L, "Forward", 10, 10, 10f, 10f, 10, 0, 0);
         PlayerSnapshot middle = new PlayerSnapshot(3L, "Forward", 5, 5, 5f, 5f, 5, 0, 0);
@@ -213,7 +213,7 @@ class PlayerValuationCalculatorTest {
 
     @Test
     void valorBaseNegativoEsInvalido() {
-        StrategyConfig configA = new StrategyConfig(StrategyType.ESTRATEGIA_A, weightsA);
+        StrategyConfig configA = new StrategyConfig(null, StrategyType.ESTRATEGIA_A, weightsA, null, null);
         PlayerSnapshot player = new PlayerSnapshot(1L, "Forward", 0, 0, 0f, 0f, 0, 0, 0);
         List<PlayerSnapshot> players = List.of(player);
         BigDecimal negativeBaseValue = new BigDecimal("-0.01");
@@ -239,7 +239,7 @@ class PlayerValuationCalculatorTest {
     @Test
     void contextoVacioNoPermiteValuarMetricasSinRangos() {
         NormalizationContext context = calculator.buildNormalizationContext(List.of());
-        StrategyConfig configA = new StrategyConfig(StrategyType.ESTRATEGIA_A, weightsA);
+        StrategyConfig configA = new StrategyConfig(null, StrategyType.ESTRATEGIA_A, weightsA, null, null);
         PlayerSnapshot player = new PlayerSnapshot(1L, "Forward", 10, 5, 80f, 3f, 2, 500, 10);
 
         assertTrue(context.isEmpty());

@@ -15,7 +15,8 @@ public record StrategyRequest(
         @NotEmpty Map<Metric, @NotNull @DecimalMin("0") BigDecimal> pesos
 ) {
 
+    // TODO: quizá deba recibir también el usuarioId en la request
     public StrategyConfig aModelo() {
-        return new StrategyConfig(tipo, pesos);
+        return new StrategyConfig(null, tipo, pesos, null, null);
     }
 }

@@ -71,18 +71,10 @@ public class WeeklyValuationService {
         normalizationRangeRepository.replaceCurrentRanges(ranges);
 
         // 1. Aplicar estrategias pendientes antes de recalcular
-        List<StrategyConfigEntity> pendingList = strategyConfigRepository.findAllByEstado(StrategyStatus.PENDIENTE);
-        log.info("Aplicando {} estrategias pendientes a estado ACTUAL", pendingList.size());
-        for (StrategyConfigEntity pending : pendingList) {
-            strategyConfigRepository.findFirstByUserIdAndEstado(pending.getUser().getId(), StrategyStatus.ACTUAL)
-                    .ifPresent(strategyConfigRepository::delete);
-            pending.setEstado(StrategyStatus.ACTUAL);
-            pending.setVigenteDesde(Instant.now(clock));
-            strategyConfigRepository.save(pending);
-        }
+        strategyConfigRepository.aplicarEstrategiasPendientes();
 
         // 2. Recalcular tenencias de usuarios con tipo actual (omitir usuarios sin tipo)
-        List<StrategyConfigEntity> activeConfigs = strategyConfigRepository.findAllByEstado(StrategyStatus.ACTUAL);
+        List<StrategyConfig> activeConfigs = strategyConfigRepository.findAllByEstado(StrategyStatus.ACTUAL);
         int recalculatedHoldings = 0;
         /*
          TODO: optimizar
@@ -90,16 +82,15 @@ public class WeeklyValuationService {
          2. O calcular el valor en la DB.
          3. O hacer un find del player, pero eso es muy costoso (creo que N+1)
          */
-        for (StrategyConfigEntity activeConfig : activeConfigs) {
-            Long userId = activeConfig.getUser().getId();
-            StrategyConfig domain = new StrategyConfig(activeConfig.getTipoEstrategia(), mapper.read(activeConfig.getPesos()));
+        for (StrategyConfig activeConfig : activeConfigs) {
+            Long userId = activeConfig.getUsuarioId();
             List<Holding> userHoldings = holdingRepository.findByUserId(userId);
 
             for (Holding holding : userHoldings) {
                 PlayerEntity player = playerRepository.findById(holding.getJugadorId())
                     .orElseThrow(() -> new PlayerNotFoundException(holding.getJugadorId()));
                 PlayerSnapshot playerSnapshot = mapper.toSnapshot(player);
-                BigDecimal unitValue = calculator.calculate(playerSnapshot, domain, context,
+                BigDecimal unitValue = calculator.calculate(playerSnapshot, activeConfig, context,
                         holding.getValorUnitario());
                 holding.valuate(unitValue);
                 holdingRepository.actualizar(holding);
@@ -112,7 +103,7 @@ public class WeeklyValuationService {
                     holding.getUsuarioId(),
                     holding.getJugadorId(),
                     unitValue,
-                    domain.tipo(),
+                    activeConfig.getTipo(),
                     Instant.now(),
                     executionType,
                     true

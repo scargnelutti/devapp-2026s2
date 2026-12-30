@@ -31,17 +31,17 @@ public class StrategyConfigurationServiceImpl implements StrategyConfigurationSe
     }
 
     @Transactional
-    public StrategyState configure(Long id, StrategyConfig r) {
-        UserEntity u = users.findById(id).orElseThrow(UserNotFoundException::new);
+    public StrategyState configure(Long userId, StrategyConfig r) {
+        UserEntity u = users.findById(userId).orElseThrow(UserNotFoundException::new);
 
-        Optional<StrategyConfigEntity> current = configs.findFirstByUserIdAndEstado(id, StrategyStatus.ACTUAL);
-        Optional<StrategyConfigEntity> pending = configs.findFirstByUserIdAndEstado(id, StrategyStatus.PENDIENTE);
+        Optional<StrategyConfigEntity> current = configs.findFirstByUserIdAndEstado(userId, StrategyStatus.ACTUAL);
+        Optional<StrategyConfigEntity> pending = configs.findFirstByUserIdAndEstado(userId, StrategyStatus.PENDIENTE);
 
         if (current.isEmpty()) {
-            StrategyConfigEntity saved = configs.save(new StrategyConfigEntity(u, r.tipo(),
-                mapper.write(r.weights()), StrategyStatus.ACTUAL, Instant.now()));
-            return new StrategyState(saved.getEstado(), saved.getTipoEstrategia(), mapper.read(saved.getPesos()),
-                saved.getVigenteDesde(), null, null, null, null);
+            StrategyConfig saved = configs.crear(new StrategyConfig(userId, r.tipo(),
+                r.weights(), StrategyStatus.ACTUAL, Instant.now()));
+            return new StrategyState(saved.status(), saved.tipo(), saved.weights(),
+                saved.vigenciaDesde(), null, null, null, null);
         }
 
         StrategyConfigEntity actual = current.get();
@@ -51,17 +51,17 @@ public class StrategyConfigurationServiceImpl implements StrategyConfigurationSe
         var vigenteDesdeActual = actual.getVigenteDesde();
 
         pending.ifPresent(configs::delete);
-        StrategyConfigEntity savedPendiente = configs.save(new StrategyConfigEntity(u, r.tipo(), mapper.write(r.weights()),
+        StrategyConfig savedPendiente = configs.crear(new StrategyConfig(userId, r.tipo(), r.weights(),
             StrategyStatus.PENDIENTE, Instant.now()));
-        return new StrategyState(estadoActual, tipoActual, pesosActual, vigenteDesdeActual, savedPendiente.getEstado(),
-            savedPendiente.getTipoEstrategia(), mapper.read(savedPendiente.getPesos()), savedPendiente.getVigenteDesde());
+        return new StrategyState(estadoActual, tipoActual, pesosActual, vigenteDesdeActual, savedPendiente.status(),
+            savedPendiente.tipo(), savedPendiente.weights(), savedPendiente.vigenciaDesde());
     }
 
     @Transactional(readOnly = true)
-    public StrategyState get(Long id) {
-        users.findById(id).orElseThrow(UserNotFoundException::new);
-        Optional<StrategyConfigEntity> actual = configs.findFirstByUserIdAndEstado(id, StrategyStatus.ACTUAL);
-        Optional<StrategyConfigEntity> pendiente = configs.findFirstByUserIdAndEstado(id, StrategyStatus.PENDIENTE);
+    public StrategyState get(Long userId) {
+        users.findById(userId).orElseThrow(UserNotFoundException::new);
+        Optional<StrategyConfigEntity> actual = configs.findFirstByUserIdAndEstado(userId, StrategyStatus.ACTUAL);
+        Optional<StrategyConfigEntity> pendiente = configs.findFirstByUserIdAndEstado(userId, StrategyStatus.PENDIENTE);
         StrategyConfigEntity eActual;
         StrategyConfigEntity ePendiente;
 

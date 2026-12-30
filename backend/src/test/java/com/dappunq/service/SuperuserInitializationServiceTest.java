@@ -1,8 +1,6 @@
 package com.dappunq.service;
 
-import com.dappunq.model.valuation.Metric;
-import com.dappunq.model.valuation.StrategyStatus;
-import com.dappunq.model.valuation.StrategyType;
+import com.dappunq.model.valuation.*;
 import com.dappunq.persistence.JpaUserEntityRepository;
 import com.dappunq.persistence.StrategyConfigRepository;
 import com.dappunq.persistence.ValuationPersistenceMapper;
@@ -56,7 +54,7 @@ class SuperuserInitializationServiceTest {
     @Test
     void superuserInitializationServiceCreaSuperusuarioYEstrategiaAConPesosCorrectos() {
         when(strategyConfigRepository.findFirstByUserIdAndEstado(999L, StrategyStatus.ACTUAL)).thenReturn(Optional.empty());
-        when(strategyConfigRepository.save(any(StrategyConfigEntity.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(strategyConfigRepository.crear(any(StrategyConfig.class))).thenAnswer(inv -> inv.getArgument(0));
 
         StrategyConfigEntity config = suService.initializeSuperuserStrategy(superuser);
 
@@ -78,7 +76,7 @@ class SuperuserInitializationServiceTest {
         when(initialHoldingsService.thereAreNoHoldings()).thenReturn(true);
         when(strategyConfigRepository.findFirstByUserIdAndEstado(999L, StrategyStatus.ACTUAL))
                 .thenReturn(Optional.empty());
-        when(strategyConfigRepository.save(any(StrategyConfigEntity.class)))
+        when(strategyConfigRepository.crear(any(StrategyConfig.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
         suService = new SuperuserInitializationService(userRepository, strategyConfigRepository,
                 mapper, passwordEncoder, holdingsValuationService, initialHoldingsService);
@@ -88,10 +86,10 @@ class SuperuserInitializationServiceTest {
         var order = inOrder(initialHoldingsService, strategyConfigRepository, holdingsValuationService);
         order.verify(initialHoldingsService).thereAreNoHoldings();
         order.verify(initialHoldingsService).initializeHoldingsForAllPlayers(superuser);
-        order.verify(strategyConfigRepository).save(any(StrategyConfigEntity.class));
-        order.verify(holdingsValuationService).revalue(org.mockito.ArgumentMatchers.eq(999L),
+        order.verify(strategyConfigRepository).crear(any(StrategyConfig.class));
+        order.verify(holdingsValuationService).revalue(eq(999L),
                 any(StrategyConfigEntity.class),
-                org.mockito.ArgumentMatchers.eq(com.dappunq.model.valuation.ExecutionType.MANUAL));
+                eq(ExecutionType.MANUAL));
     }
 
     @Test
@@ -106,6 +104,6 @@ class SuperuserInitializationServiceTest {
         verify(initialHoldingsService, never()).initializeHoldingsForAllPlayers(any());
         verify(strategyConfigRepository, never()).findFirstByUserIdAndEstado(any(), any());
         verify(holdingsValuationService, never()).revalue(any(), any(), any());
-        verify(strategyConfigRepository, never()).save(any());
+        verify(strategyConfigRepository, never()).crear(any());
     }
 }

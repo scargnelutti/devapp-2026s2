@@ -57,7 +57,8 @@ public class HoldingsValuationService {
                             range.metric(), range.minimum(), range.maximum(), java.time.Instant.now()))
                     .toList());
         }
-        StrategyConfig c = new StrategyConfig(ce.getTipoEstrategia(), mapper.read(ce.getPesos()));
+        StrategyConfig c = new StrategyConfig(ce.getUser().getId(), ce.getTipoEstrategia(),
+            mapper.read(ce.getPesos()), ce.getEstado(), ce.getVigenteDesde());
         int n = 0;
 
         /*

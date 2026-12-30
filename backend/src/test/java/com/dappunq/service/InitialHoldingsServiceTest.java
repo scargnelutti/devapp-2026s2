@@ -21,7 +21,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
-@MockitoSettings(strictness = Strictness.LENIENT)
+@MockitoSettings(strictness = Strictness.LENIENT) // TODO: sacar este LENIENT y ver qué pasa si pongo STRICT_STUBS
 class InitialHoldingsServiceTest {
 
     @Mock

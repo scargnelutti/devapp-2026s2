@@ -115,7 +115,9 @@ class HoldingsInvariantE2ETest {
 
         TeamEntity team = teamRepository.save(new TeamEntity(1L, "Team Test"));
         LeagueEntity league = leagueRepository.save(new LeagueEntity(1L, "League Test", "Region Test"));
-        PlayerEntity player = playerRepository.save(new PlayerEntity(1L, "Player Test", team, league, 24, 180, 75, "Defender", 10, 900, 2, 1, 0, 0, 1.5f, 85f, 3f, 1));
+        PlayerEntity player = playerRepository.save(new PlayerEntity(1L, "Player Test", team, league,
+            24, 180, 75, "Defender", 10, 900, 2, 1, 0,
+            0, 1.5f, 85f, 3f, 1));
 
         Map<Metric, BigDecimal> weightsA = new EnumMap<>(Metric.class);
         weightsA.put(Metric.GOALS, BigDecimal.valueOf(30));
@@ -124,9 +126,11 @@ class HoldingsInvariantE2ETest {
         weightsA.put(Metric.AERIALS_WON, BigDecimal.valueOf(15));
         weightsA.put(Metric.TIMES_MAN_OF_THE_MATCH, BigDecimal.valueOf(15));
 
-        strategyConfigRepository.save(new StrategyConfigEntity(user, StrategyType.ESTRATEGIA_A, mapper.write(weightsA), StrategyStatus.ACTUAL, Instant.now()));
+        strategyConfigRepository.crear(new StrategyConfig(user.getId(), StrategyType.ESTRATEGIA_A,
+            weightsA, StrategyStatus.ACTUAL, Instant.now()));
         holdingRepository.crear(new Holding(user.getId(), player.getId(), 100, null, 0));
-        valuationRepository.crear(new Valuation(user.getId(), player.getId(), BigDecimal.ONE, StrategyType.ESTRATEGIA_A, Instant.now(), ExecutionType.DOMINICAL, true));
+        valuationRepository.crear(new Valuation(user.getId(), player.getId(), BigDecimal.ONE,
+            StrategyType.ESTRATEGIA_A, Instant.now(), ExecutionType.DOMINICAL, true));
     }
 
     @Test

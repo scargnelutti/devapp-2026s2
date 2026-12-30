@@ -1,10 +1,7 @@
 package com.dappunq.integration;
 
 import com.dappunq.TestUtils;
-import com.dappunq.model.valuation.Holding;
-import com.dappunq.model.valuation.Metric;
-import com.dappunq.model.valuation.StrategyStatus;
-import com.dappunq.model.valuation.StrategyType;
+import com.dappunq.model.valuation.*;
 import com.dappunq.persistence.*;
 import com.dappunq.persistence.entities.*;
 import com.dappunq.service.AuthService;
@@ -128,7 +125,7 @@ class HoldingsValuationServiceTest {
         weights.put(Metric.PASS_SUCCESS_PERCENTAGE, BigDecimal.valueOf(15));
         weights.put(Metric.AERIALS_WON, BigDecimal.valueOf(15));
         weights.put(Metric.TIMES_MAN_OF_THE_MATCH, BigDecimal.valueOf(15));
-        strategies.save(new StrategyConfigEntity(userWithStrategy, StrategyType.ESTRATEGIA_A, mapper.write(weights),
+        strategies.crear(new StrategyConfig(userWithStrategy.getId(), StrategyType.ESTRATEGIA_A, weights,
                 StrategyStatus.ACTUAL, Instant.now()));
         return userWithStrategy;
     }

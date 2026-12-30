@@ -189,7 +189,8 @@ public class OrderAssetService {
                         "El comprador debe tener una Estrategia de Valuación activa"));
         PlayerSnapshot target = valuationMapper.toSnapshot(player);
         Map<Metric, BigDecimal> weights = valuationMapper.read(active.getPesos());
-        StrategyConfig config = new StrategyConfig(active.getTipoEstrategia(), weights);
+        StrategyConfig config = new StrategyConfig(active.getUser().getId(), active.getTipoEstrategia(), weights,
+            active.getEstado(), active.getVigenteDesde());
         EnumMap<Metric, NormalizationRange> ranges = new EnumMap<>(Metric.class);
         normalizationRangeRepository.findCurrentRanges().forEach(entity ->
                 ranges.put(entity.getMetric(), valuationMapper.toNormalizationRange(entity)));

@@ -2,10 +2,7 @@ package com.dappunq.e2e;
 
 import com.dappunq.TestUtils;
 import com.dappunq.model.User;
-import com.dappunq.model.valuation.Holding;
-import com.dappunq.model.valuation.Metric;
-import com.dappunq.model.valuation.StrategyStatus;
-import com.dappunq.model.valuation.StrategyType;
+import com.dappunq.model.valuation.*;
 import com.dappunq.persistence.*;
 import com.dappunq.persistence.entities.*;
 import com.dappunq.persistence.order.JpaOrdenEntityRepository;
@@ -88,8 +85,8 @@ class OrderManagementControllerE2ETest {
         weights.put(Metric.PASS_SUCCESS_PERCENTAGE, BigDecimal.valueOf(15));
         weights.put(Metric.AERIALS_WON, BigDecimal.valueOf(15));
         weights.put(Metric.TIMES_MAN_OF_THE_MATCH, BigDecimal.valueOf(15));
-        strategies.save(new StrategyConfigEntity(user, StrategyType.ESTRATEGIA_A,
-                mapper.write(weights), StrategyStatus.ACTUAL, Instant.now()));
+        strategies.crear(new StrategyConfig(user.getId(), StrategyType.ESTRATEGIA_A,
+                weights, StrategyStatus.ACTUAL, Instant.now()));
         TeamEntity team = teams.save(new TeamEntity(1L, "Market Team"));
         LeagueEntity league = leagues.save(new LeagueEntity(1L, "Market League", "Test"));
         player = players.save(new PlayerEntity(1L, "Market Player", team, league, 25, 180, 75,
@@ -159,8 +156,8 @@ class OrderManagementControllerE2ETest {
         weights.put(Metric.PASS_SUCCESS_PERCENTAGE, BigDecimal.valueOf(15));
         weights.put(Metric.AERIALS_WON, BigDecimal.valueOf(15));
         weights.put(Metric.TIMES_MAN_OF_THE_MATCH, BigDecimal.valueOf(15));
-        strategies.save(new StrategyConfigEntity(seller, StrategyType.ESTRATEGIA_A,
-                mapper.write(weights), StrategyStatus.ACTUAL, Instant.now()));
+        strategies.crear(new StrategyConfig(seller.getId(), StrategyType.ESTRATEGIA_A,
+                weights, StrategyStatus.ACTUAL, Instant.now()));
         holdings.crear(new Holding(seller.getId(), player.getId(), 5, null, 0));
 
         String sellRequest = """
@@ -212,8 +209,8 @@ class OrderManagementControllerE2ETest {
         weights.put(Metric.PASS_SUCCESS_PERCENTAGE, BigDecimal.valueOf(15));
         weights.put(Metric.AERIALS_WON, BigDecimal.valueOf(15));
         weights.put(Metric.TIMES_MAN_OF_THE_MATCH, BigDecimal.valueOf(15));
-        strategies.save(new StrategyConfigEntity(superuser, StrategyType.ESTRATEGIA_A,
-                mapper.write(weights), StrategyStatus.ACTUAL, Instant.now()));
+        strategies.crear(new StrategyConfig(superuser.getId(), StrategyType.ESTRATEGIA_A,
+                weights, StrategyStatus.ACTUAL, Instant.now()));
         holdings.crear(new Holding(superuser.getId(), player.getId(), 2, null, 0));
         String request = """
                 {"usuarioId":%d,"playerId":%d,"quantity":2,"unitPrice":10.00,"tolerance":0.00}

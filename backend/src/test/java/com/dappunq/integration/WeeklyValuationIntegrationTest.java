@@ -110,11 +110,11 @@ class WeeklyValuationIntegrationTest {
         weightsB.put(Metric.APPEARANCES, BigDecimal.valueOf(20));
 
         // User 1 tiene Estrategia A ACTUAL
-        strategyConfigRepository.save(new StrategyConfigEntity(user1, StrategyType.ESTRATEGIA_A, mapper.write(weightsA), StrategyStatus.ACTUAL, Instant.now()));
+        strategyConfigRepository.crear(new StrategyConfig(user1.getId(), StrategyType.ESTRATEGIA_A, weightsA, StrategyStatus.ACTUAL, Instant.now()));
 
         // User 2 tiene Estrategia A ACTUAL y Estrategia B PENDIENTE
-        strategyConfigRepository.save(new StrategyConfigEntity(user2, StrategyType.ESTRATEGIA_A, mapper.write(weightsA), StrategyStatus.ACTUAL, Instant.now()));
-        strategyConfigRepository.save(new StrategyConfigEntity(user2, StrategyType.ESTRATEGIA_B, mapper.write(weightsB), StrategyStatus.PENDIENTE, Instant.now()));
+        strategyConfigRepository.crear(new StrategyConfig(user2.getId(), StrategyType.ESTRATEGIA_A, weightsA, StrategyStatus.ACTUAL, Instant.now()));
+        strategyConfigRepository.crear(new StrategyConfig(user2.getId(), StrategyType.ESTRATEGIA_B, weightsB, StrategyStatus.PENDIENTE, Instant.now()));
 
         // Holdings
         holdingRepository.crear(new Holding(user1.getId(), player.getId(), 100, null, 0));

@@ -1,5 +1,6 @@
 package com.dappunq.persistence;
 
+import com.dappunq.model.valuation.StrategyConfig;
 import com.dappunq.model.valuation.StrategyStatus;
 import com.dappunq.persistence.entities.StrategyConfigEntity;
 
@@ -9,11 +10,13 @@ import java.util.Optional;
 public interface StrategyConfigRepository {
     Optional<StrategyConfigEntity> findFirstByUserIdAndEstado(Long id, StrategyStatus e);
     List<StrategyConfigEntity> findAllByUserId(Long id);
-    List<StrategyConfigEntity> findAllByEstado(StrategyStatus e);
+    List<StrategyConfig> findAllByEstado(StrategyStatus e);
 
-    StrategyConfigEntity save(StrategyConfigEntity strategyConfigEntity);
+    StrategyConfig crear(StrategyConfig strategyConfig);
 
     void delete(StrategyConfigEntity strategyConfigEntity);
 
     void saveAndFlush(StrategyConfigEntity strategyConfigEntity);
+
+    void aplicarEstrategiasPendientes();
 }

@@ -62,9 +62,10 @@ class StrategyConfigurationServiceTest {
     void primeraConfiguracionEsActual() {
         when(userRepository.findById(1L)).thenReturn(Optional.of(user));
         when(strategyConfigRepository.findFirstByUserIdAndEstado(1L, StrategyStatus.ACTUAL)).thenReturn(Optional.empty());
-        when(strategyConfigRepository.save(any(StrategyConfigEntity.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(strategyConfigRepository.crear(any(StrategyConfig.class))).thenAnswer(inv -> inv.getArgument(0));
 
-        StrategyConfig req = new StrategyConfig(StrategyType.ESTRATEGIA_A, validWeightsA);
+        StrategyConfig req = new StrategyConfig(1L, StrategyType.ESTRATEGIA_A, validWeightsA,
+            StrategyStatus.ACTUAL, Instant.now());
         StrategyState resp = service.configure(1L, req);
 
         assertEquals(StrategyStatus.ACTUAL, resp.getEstadoActual());
@@ -77,9 +78,10 @@ class StrategyConfigurationServiceTest {
         when(userRepository.findById(1L)).thenReturn(Optional.of(user));
         when(strategyConfigRepository.findFirstByUserIdAndEstado(1L, StrategyStatus.ACTUAL)).thenReturn(Optional.of(current));
         when(strategyConfigRepository.findFirstByUserIdAndEstado(1L, StrategyStatus.PENDIENTE)).thenReturn(Optional.empty());
-        when(strategyConfigRepository.save(any(StrategyConfigEntity.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(strategyConfigRepository.crear(any(StrategyConfig.class))).thenAnswer(inv -> inv.getArgument(0));
 
-        StrategyConfig req = new StrategyConfig(StrategyType.ESTRATEGIA_B, validWeightsB);
+        StrategyConfig req = new StrategyConfig(1L, StrategyType.ESTRATEGIA_B, validWeightsB,
+            StrategyStatus.PENDIENTE, Instant.now());
         StrategyState resp = service.configure(1L, req);
 
         assertEquals(StrategyStatus.PENDIENTE, resp.getEstadoPendiente());
@@ -94,9 +96,10 @@ class StrategyConfigurationServiceTest {
         when(userRepository.findById(1L)).thenReturn(Optional.of(user));
         when(strategyConfigRepository.findFirstByUserIdAndEstado(1L, StrategyStatus.ACTUAL)).thenReturn(Optional.of(current));
         when(strategyConfigRepository.findFirstByUserIdAndEstado(1L, StrategyStatus.PENDIENTE)).thenReturn(Optional.of(existingPending));
-        when(strategyConfigRepository.save(any(StrategyConfigEntity.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(strategyConfigRepository.crear(any(StrategyConfig.class))).thenAnswer(inv -> inv.getArgument(0));
 
-        StrategyConfig req = new StrategyConfig(StrategyType.ESTRATEGIA_A, validWeightsA);
+        StrategyConfig req = new StrategyConfig(1L, StrategyType.ESTRATEGIA_A, validWeightsA,
+            StrategyStatus.PENDIENTE, Instant.now());
         StrategyState resp = service.configure(1L, req);
 
         verify(strategyConfigRepository).delete(existingPending);

@@ -1,9 +1,6 @@
 package com.dappunq.service;
 
-import com.dappunq.model.valuation.ExecutionType;
-import com.dappunq.model.valuation.Metric;
-import com.dappunq.model.valuation.StrategyStatus;
-import com.dappunq.model.valuation.StrategyType;
+import com.dappunq.model.valuation.*;
 import com.dappunq.persistence.JpaUserEntityRepository;
 import com.dappunq.persistence.StrategyConfigRepository;
 import com.dappunq.persistence.ValuationPersistenceMapper;
@@ -67,14 +64,21 @@ public class SuperuserInitializationService {
                     weights.put(Metric.AERIALS_WON, BigDecimal.valueOf(15));
                     weights.put(Metric.TIMES_MAN_OF_THE_MATCH, BigDecimal.valueOf(15));
 
-                    StrategyConfigEntity config = new StrategyConfigEntity(
+                    StrategyConfig config = strategyConfigRepository.crear(new StrategyConfig(
+                        superuser.getId(),
+                        StrategyType.ESTRATEGIA_A,
+                        weights,
+                        StrategyStatus.ACTUAL,
+                        Instant.now()
+                    ));
+                    // TODO: temporal hasta migrar todo el StratRepository a modelo. Debe devolverse config
+                    return new StrategyConfigEntity(
                             superuser,
-                            StrategyType.ESTRATEGIA_A,
-                            mapper.write(weights),
-                            StrategyStatus.ACTUAL,
-                            Instant.now()
+                            config.tipo(),
+                            mapper.write(config.weights()),
+                            config.status(),
+                            config.vigenciaDesde()
                     );
-                    return strategyConfigRepository.save(config);
                 });
     }
 
