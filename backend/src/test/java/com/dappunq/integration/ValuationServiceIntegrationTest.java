@@ -102,8 +102,8 @@ class ValuationServiceIntegrationTest {
         weights.put(Metric.PASS_SUCCESS_PERCENTAGE, BigDecimal.ZERO);
         weights.put(Metric.AERIALS_WON, BigDecimal.ZERO);
         weights.put(Metric.TIMES_MAN_OF_THE_MATCH, BigDecimal.ZERO);
-        strategyConfigRepository.saveAndFlush(new StrategyConfigEntity(
-                user, StrategyType.ESTRATEGIA_A, mapper.write(weights), StrategyStatus.ACTUAL, Instant.now()));
+        strategyConfigRepository.crear(new StrategyConfig(
+                user.getId(), StrategyType.ESTRATEGIA_A, weights, StrategyStatus.ACTUAL, Instant.now()));
     }
 
     @Test

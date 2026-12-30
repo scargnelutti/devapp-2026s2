@@ -54,11 +54,6 @@ public class StrategyConfigRepositoryImpl implements StrategyConfigRepository {
     }
 
     @Override
-    public void saveAndFlush(StrategyConfigEntity strategyConfigEntity) {
-        repository.saveAndFlush(strategyConfigEntity);
-    }
-
-    @Override
     public void aplicarEstrategiasPendientes() {
         List<StrategyConfigEntity> pendingList = repository.findAllByEstado(StrategyStatus.PENDIENTE);
         for (StrategyConfigEntity pending : pendingList) {
