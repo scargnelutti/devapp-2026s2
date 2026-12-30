@@ -47,7 +47,7 @@ public class ValuationServiceImpl implements ValuationService {
                 context = calculator.buildNormalizationContext(snapshots);
                 normalizationRangeRepository.replaceCurrentRanges(context.ranges().values().stream()
                     .map(range -> new MetricNormalizationEntity(
-                        range.metric(), range.minimum(), range.maximum(), java.time.Instant.now()))
+                        range.metric(), range.minimum(), range.maximum(), Instant.now()))
                     .toList());
             }
             PlayerEntity player = playerRepository.findById(playerId).

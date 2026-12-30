@@ -148,9 +148,7 @@ class ValuationServiceIntegrationTest {
 
     @Test
     void currentValuationRequiresAnActiveStrategy() {
-        strategyConfigRepository.deleteAll();
-
-        Long userId = user.getId();
+        Long userId = otherUser.getId();
         Long playerId = player.getId();
         assertThatThrownBy(() -> valuationService.getCurrentValuation(userId, playerId))
                 .isInstanceOf(ValuationDomainException.class)

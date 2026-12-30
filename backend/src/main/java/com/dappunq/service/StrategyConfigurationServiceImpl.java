@@ -1,5 +1,6 @@
 package com.dappunq.service;
 
+import com.dappunq.exception.UserNotFoundException;
 import com.dappunq.model.valuation.StrategyConfig;
 import com.dappunq.model.valuation.StrategyState;
 import com.dappunq.model.valuation.StrategyStatus;
@@ -12,7 +13,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
-import java.util.NoSuchElementException;
 import java.util.Optional;
 
 @Service
@@ -32,7 +32,7 @@ public class StrategyConfigurationServiceImpl implements StrategyConfigurationSe
 
     @Transactional
     public StrategyState configure(Long id, StrategyConfig r) {
-        UserEntity u = users.findById(id).orElseThrow(() -> new NoSuchElementException("Usuario inexistente"));
+        UserEntity u = users.findById(id).orElseThrow(UserNotFoundException::new);
 
         Optional<StrategyConfigEntity> current = configs.findFirstByUserIdAndEstado(id, StrategyStatus.ACTUAL);
         Optional<StrategyConfigEntity> pending = configs.findFirstByUserIdAndEstado(id, StrategyStatus.PENDIENTE);
@@ -59,7 +59,7 @@ public class StrategyConfigurationServiceImpl implements StrategyConfigurationSe
 
     @Transactional(readOnly = true)
     public StrategyState get(Long id) {
-        users.findById(id).orElseThrow(() -> new NoSuchElementException("Usuario inexistente"));
+        users.findById(id).orElseThrow(UserNotFoundException::new);
         Optional<StrategyConfigEntity> actual = configs.findFirstByUserIdAndEstado(id, StrategyStatus.ACTUAL);
         Optional<StrategyConfigEntity> pendiente = configs.findFirstByUserIdAndEstado(id, StrategyStatus.PENDIENTE);
         StrategyConfigEntity eActual;
