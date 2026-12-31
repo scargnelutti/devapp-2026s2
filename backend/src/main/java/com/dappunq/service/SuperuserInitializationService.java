@@ -54,7 +54,7 @@ public class SuperuserInitializationService {
                 )));
     }
 
-    public StrategyConfigEntity initializeSuperuserStrategy(UserEntity superuser) {
+    public StrategyConfig initializeSuperuserStrategy(UserEntity superuser) {
         return strategyConfigRepository.findFirstByUserIdAndEstado(superuser.getId(), StrategyStatus.ACTUAL)
                 .orElseGet(() -> {
                     Map<Metric, BigDecimal> weights = new EnumMap<>(Metric.class);
@@ -64,21 +64,13 @@ public class SuperuserInitializationService {
                     weights.put(Metric.AERIALS_WON, BigDecimal.valueOf(15));
                     weights.put(Metric.TIMES_MAN_OF_THE_MATCH, BigDecimal.valueOf(15));
 
-                    StrategyConfig config = strategyConfigRepository.crear(new StrategyConfig(
+                    return strategyConfigRepository.crear(new StrategyConfig(
                         superuser.getId(),
                         StrategyType.ESTRATEGIA_A,
                         weights,
                         StrategyStatus.ACTUAL,
                         Instant.now()
                     ));
-                    // TODO: temporal hasta migrar todo el StratRepository a modelo. Debe devolverse config
-                    return new StrategyConfigEntity(
-                            superuser,
-                            config.tipo(),
-                            mapper.write(config.weights()),
-                            config.status(),
-                            config.vigenciaDesde()
-                    );
                 });
     }
 
@@ -88,7 +80,7 @@ public class SuperuserInitializationService {
         UserEntity superuser = getOrCreateSuperuser();
         if (initialHoldingsService.thereAreNoHoldings()) {
             initialHoldingsService.initializeHoldingsForAllPlayers(superuser);
-            StrategyConfigEntity config = initializeSuperuserStrategy(superuser);
+            StrategyConfig config = initializeSuperuserStrategy(superuser);
             holdingsValuationService.revalue(superuser.getId(), config, ExecutionType.MANUAL);
         }
     }

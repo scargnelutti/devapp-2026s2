@@ -5,17 +5,17 @@ import java.time.Instant;
 import java.util.Map;
 import java.util.Set;
 
-public record StrategyConfig(Long usuarioId, StrategyType tipo, Map<Metric, BigDecimal> weights, StrategyStatus status,
-                             Instant vigenciaDesde) {
+public record StrategyConfig(Long usuarioId, StrategyType tipoEstrategia, Map<Metric, BigDecimal> weights, StrategyStatus status,
+                             Instant vigenteDesde) {
 
     public StrategyConfig {
         // TODO: poner validate primero
         weights = Map.copyOf(weights);
-        validate(tipo, weights);
+        validate(tipoEstrategia, weights);
     }
 
     public void validate() {
-        validate(tipo, weights);
+        validate(tipoEstrategia, weights);
     }
 
     private static void validate(StrategyType strategy, Map<Metric, BigDecimal> weights) {
@@ -42,11 +42,4 @@ public record StrategyConfig(Long usuarioId, StrategyType tipo, Map<Metric, BigD
         }
     }
 
-    public Long getUsuarioId() {
-        return this.usuarioId;
-    }
-
-    public StrategyType getTipo() {
-        return tipo;
-    }
 }

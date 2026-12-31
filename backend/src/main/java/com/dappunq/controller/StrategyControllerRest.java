@@ -1,7 +1,7 @@
 package com.dappunq.controller;
 
 import com.dappunq.controller.mapper.ValuationDtoMapper;
-import com.dappunq.dto.valuation.StrategyRequest;
+import com.dappunq.dto.valuation.StrategyRequestDTO;
 import com.dappunq.dto.valuation.StrategyStateResponse;
 import com.dappunq.service.StrategyConfigurationService;
 import jakarta.validation.Valid;
@@ -21,7 +21,7 @@ public class StrategyControllerRest {
 
     @PutMapping("/configure")
     public StrategyStateResponse configure(@PathVariable Long usuarioId,
-                                           @Valid @RequestBody StrategyRequest r) {
+                                           @Valid @RequestBody StrategyRequestDTO r) {
         return mapper.toResponse(strategyService.configure(usuarioId, r.aModelo()));
     }
 

@@ -4,6 +4,7 @@ import com.dappunq.model.valuation.*;
 import com.dappunq.persistence.*;
 import com.dappunq.persistence.entities.*;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InOrder;
@@ -31,9 +32,6 @@ class WeeklyValuationServiceTest {
 
     @Mock
     private StrategyConfigRepository strategyConfigRepository;
-
-    @Mock
-    private JpaStrategyConfigRepository jpaStrategyConfigRepository;
 
     @Mock
     private HoldingRepository holdingRepository;
@@ -161,15 +159,18 @@ class WeeklyValuationServiceTest {
         assertEquals(1, result.recalculatedHoldings());
     }
 
+    // TODO: revisar si ya está testeado en integración, porque con mocks solo se puede verificar
+    // el llamado a aplicarEstrategiasPendientes(), pero no que efectivamente se aplique la estrategia pendiente
+    // y se actualicen las valuaciones.
     @Test
     void aplicaPendientesAntesDeRecalcular() {
         when(playerRepository.findAll()).thenReturn(List.of(player));
         when(playerRepository.findById(10L)).thenReturn(Optional.of(player));
 
-        StrategyConfig pending = new StrategyConfig(userWithStrategy.getId(), StrategyType.ESTRATEGIA_B, validWeightsB,
+        StrategyConfig actual = new StrategyConfig(userWithStrategy.getId(), StrategyType.ESTRATEGIA_B, validWeightsB,
             StrategyStatus.PENDIENTE, Instant.now());
 
-        when(strategyConfigRepository.findAllByEstado(StrategyStatus.ACTUAL)).thenReturn(List.of(pending));
+        when(strategyConfigRepository.findAllByEstado(StrategyStatus.ACTUAL)).thenReturn(List.of(actual));
 
         Holding holding = new Holding(userWithStrategy.getId(), player.getId(), 100, null, 0);
         when(holdingRepository.findByUserId(1L)).thenReturn(List.of(holding));
@@ -182,8 +183,6 @@ class WeeklyValuationServiceTest {
 
         verify(strategyConfigRepository).aplicarEstrategiasPendientes();
         verify(strategyConfigRepository).findAllByEstado(StrategyStatus.ACTUAL);
-        // TODO: descomentar y arreglar este assert al final de la migración de StrategyConfigEntity a StrategyConfig
-//        assertEquals(StrategyStatus.ACTUAL, pending.getEstado());
     }
 
     @Test

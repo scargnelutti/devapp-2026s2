@@ -83,7 +83,7 @@ public class WeeklyValuationService {
          3. O hacer un find del player, pero eso es muy costoso (creo que N+1)
          */
         for (StrategyConfig activeConfig : activeConfigs) {
-            Long userId = activeConfig.getUsuarioId();
+            Long userId = activeConfig.usuarioId();
             List<Holding> userHoldings = holdingRepository.findByUserId(userId);
 
             for (Holding holding : userHoldings) {
@@ -103,7 +103,7 @@ public class WeeklyValuationService {
                     holding.getUsuarioId(),
                     holding.getJugadorId(),
                     unitValue,
-                    activeConfig.getTipo(),
+                    activeConfig.tipoEstrategia(),
                     Instant.now(),
                     executionType,
                     true

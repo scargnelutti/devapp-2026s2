@@ -22,10 +22,10 @@ public class StrategyConfigMapper {
     public StrategyConfigEntity desdeModelo(StrategyConfig modelo, UserEntity user) {
         return new StrategyConfigEntity(
                 user,
-                modelo.getTipo(),
+                modelo.tipoEstrategia(),
                 mapper.write(modelo.weights()),
                 modelo.status(),
-                modelo.vigenciaDesde()
+                modelo.vigenteDesde()
         );
     }
 }

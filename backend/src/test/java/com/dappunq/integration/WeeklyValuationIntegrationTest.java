@@ -137,8 +137,8 @@ class WeeklyValuationIntegrationTest {
         assertTrue(firstUserValue.compareTo(BigDecimal.ZERO) > 0);
 
         // Verificar que user2 ahora tiene Estrategia B como ACTUAL y 0 PENDIENTE
-        StrategyConfigEntity user2Current = strategyConfigRepository.findFirstByUserIdAndEstado(user2.getId(), StrategyStatus.ACTUAL).orElseThrow();
-        assertEquals(StrategyType.ESTRATEGIA_B, user2Current.getTipoEstrategia());
+        StrategyConfig user2Current = strategyConfigRepository.findFirstByUserIdAndEstado(user2.getId(), StrategyStatus.ACTUAL).orElseThrow();
+        assertEquals(StrategyType.ESTRATEGIA_B, user2Current.tipoEstrategia());
         assertTrue(strategyConfigRepository.findFirstByUserIdAndEstado(user2.getId(), StrategyStatus.PENDIENTE).isEmpty());
 
         // Verificar historial

@@ -183,14 +183,12 @@ public class OrderAssetService {
     private Holding crearTenencia(UserEntity comprador, Long jugadorId, int cantidad) {
         PlayerEntity player = players.findById(jugadorId).orElseThrow(() ->
                 new OrdenException(CodigoErrorOrden.JUGADOR_NO_ENCONTRADO, "El jugador no existe"));
-        StrategyConfigEntity active = strategies.findFirstByUserIdAndEstado(
+        StrategyConfig active = strategies.findFirstByUserIdAndEstado(
                         comprador.getId(), StrategyStatus.ACTUAL)
                 .orElseThrow(() -> new OrdenException(CodigoErrorOrden.ESTRATEGIA_INACTIVA,
                         "El comprador debe tener una Estrategia de Valuación activa"));
         PlayerSnapshot target = valuationMapper.toSnapshot(player);
-        Map<Metric, BigDecimal> weights = valuationMapper.read(active.getPesos());
-        StrategyConfig config = new StrategyConfig(active.getUser().getId(), active.getTipoEstrategia(), weights,
-            active.getEstado(), active.getVigenteDesde());
+        Map<Metric, BigDecimal> weights = active.weights();
         EnumMap<Metric, NormalizationRange> ranges = new EnumMap<>(Metric.class);
         normalizationRangeRepository.findCurrentRanges().forEach(entity ->
                 ranges.put(entity.getMetric(), valuationMapper.toNormalizationRange(entity)));
@@ -203,7 +201,7 @@ public class OrderAssetService {
                             range.metric(), range.minimum(), range.maximum(), java.time.Instant.now()))
                     .toList());
         }
-        BigDecimal unitValue = calculator.calculate(target, config, context, BigDecimal.ZERO);
+        BigDecimal unitValue = calculator.calculate(target, active, context, BigDecimal.ZERO);
         return new Holding(comprador.getId(), player.getId(), cantidad, unitValue, 0);
     }
 }

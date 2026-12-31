@@ -58,7 +58,7 @@ class InitialHoldingsIntegrationTest {
     private LeagueRepository leagueRepository;
 
     @Autowired
-    private StrategyConfigRepository strategyConfigRepository;
+    private JpaStrategyConfigRepository jpaStrategyConfigRepository;
 
     @Autowired
     private ValuationRepository valuationRepository;
@@ -107,7 +107,7 @@ class InitialHoldingsIntegrationTest {
         superuserInitializationService.initializeSuperuser();
 
         UserEntity superuser = userRepository.findByNombreIgnoreCase("superuser").orElseThrow();
-        assertEquals(1, strategyConfigRepository.findAllByUserId(superuser.getId()).size());
+        assertEquals(1, jpaStrategyConfigRepository.findAll().size());
         Holding holding = holdingRepository.findByUserIdAndPlayerId(superuser.getId(), player.getId())
                 .orElseThrow();
         assertEquals(100, holding.getTokens());

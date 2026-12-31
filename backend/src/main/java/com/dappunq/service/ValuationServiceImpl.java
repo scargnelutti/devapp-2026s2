@@ -53,15 +53,13 @@ public class ValuationServiceImpl implements ValuationService {
             PlayerEntity player = playerRepository.findById(playerId).
                 orElseThrow(() -> new PlayerNotFoundException(playerId));
             UserEntity user = userRepository.findById(userId).orElseThrow(UserNotFoundException::new);
-            StrategyConfigEntity strategyConfig = strategyRepository.findFirstByUserIdAndEstado(userId, StrategyStatus.ACTUAL)
+            StrategyConfig strategyConfig = strategyRepository.findFirstByUserIdAndEstado(userId, StrategyStatus.ACTUAL)
                 .orElseThrow(() -> new ValuationDomainException("No strategy config found for userId: " + userId));
-            BigDecimal v = calculator.calculate(mapper.toSnapshot(player),
-                new StrategyConfig(strategyConfig.getUser().getId(), strategyConfig.getTipoEstrategia(),
-                    mapper.read(strategyConfig.getPesos()), strategyConfig.getEstado(), strategyConfig.getVigenteDesde()),
+            BigDecimal v = calculator.calculate(mapper.toSnapshot(player), strategyConfig,
                 context, BigDecimal.ZERO);
             return valuationRepository.crear(new Valuation(user.getId(), player.getId(),
                 v.setScale(2, RoundingMode.HALF_UP),
-                strategyConfig.getTipoEstrategia(), Instant.now(), ExecutionType.MANUAL, true));
+                strategyConfig.tipoEstrategia(), Instant.now(), ExecutionType.MANUAL, true));
         }
         return optionalValuation.get();
     }

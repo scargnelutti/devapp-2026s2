@@ -47,7 +47,7 @@ public class HoldingsValuationService {
     }
 
     @Transactional
-    public int revalue(Long userId, StrategyConfigEntity ce, ExecutionType type) {
+    public int revalue(Long userId, StrategyConfig config, ExecutionType type) {
         NormalizationContext context = currentNormalizationContext();
         if (context.isEmpty()) {
             List<PlayerSnapshot> snapshots = players.findAll().stream().map(mapper::toSnapshot).toList();
@@ -57,23 +57,19 @@ public class HoldingsValuationService {
                             range.metric(), range.minimum(), range.maximum(), java.time.Instant.now()))
                     .toList());
         }
-        StrategyConfig c = new StrategyConfig(ce.getUser().getId(), ce.getTipoEstrategia(),
-            mapper.read(ce.getPesos()), ce.getEstado(), ce.getVigenteDesde());
-        int n = 0;
 
-        /*
-        TODO: optimizar.
-         */
+        int n = 0;
+        // TODO: optimizar.
         User user = userRepository.findById(userId)
             .orElseThrow(UserNotFoundException::new);
         for (Holding h : holdings.findByUserId(userId)) {
             PlayerEntity player = players.findById(h.getJugadorId())
                     .orElseThrow(() -> new PlayerNotFoundException(h.getJugadorId()));
             PlayerSnapshot playerSnapshot = mapper.toSnapshot(player);
-            BigDecimal v = calculator.calculate(playerSnapshot, c, context, h.getValorUnitario());
+            BigDecimal v = calculator.calculate(playerSnapshot, config, context, h.getValorUnitario());
             h.valuate(v);
             holdings.actualizar(h);
-            valuationRepository.crear(new Valuation(user.getId(), player.getId(), v, c.tipo(), Instant.now(), type, true));
+            valuationRepository.crear(new Valuation(user.getId(), player.getId(), v, config.tipoEstrategia(), Instant.now(), type, true));
             n++;
         }
         log.info("Revaluadas {} tenencias para el usuario {} con tipo {}", n, userId, type);

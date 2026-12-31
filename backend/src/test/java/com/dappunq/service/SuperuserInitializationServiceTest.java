@@ -4,7 +4,6 @@ import com.dappunq.model.valuation.*;
 import com.dappunq.persistence.JpaUserEntityRepository;
 import com.dappunq.persistence.StrategyConfigRepository;
 import com.dappunq.persistence.ValuationPersistenceMapper;
-import com.dappunq.persistence.entities.StrategyConfigEntity;
 import com.dappunq.persistence.entities.UserEntity;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -56,13 +55,13 @@ class SuperuserInitializationServiceTest {
         when(strategyConfigRepository.findFirstByUserIdAndEstado(999L, StrategyStatus.ACTUAL)).thenReturn(Optional.empty());
         when(strategyConfigRepository.crear(any(StrategyConfig.class))).thenAnswer(inv -> inv.getArgument(0));
 
-        StrategyConfigEntity config = suService.initializeSuperuserStrategy(superuser);
+        StrategyConfig config = suService.initializeSuperuserStrategy(superuser);
 
         assertNotNull(config);
-        assertEquals(StrategyType.ESTRATEGIA_A, config.getTipoEstrategia());
-        assertEquals(StrategyStatus.ACTUAL, config.getEstado());
+        assertEquals(StrategyType.ESTRATEGIA_A, config.tipoEstrategia());
+        assertEquals(StrategyStatus.ACTUAL, config.status());
 
-        Map<Metric, BigDecimal> weights = mapper.read(config.getPesos());
+        Map<Metric, BigDecimal> weights = config.weights();
         assertEquals(BigDecimal.valueOf(30), weights.get(Metric.GOALS));
         assertEquals(BigDecimal.valueOf(25), weights.get(Metric.ASSISTS));
         assertEquals(BigDecimal.valueOf(15), weights.get(Metric.PASS_SUCCESS_PERCENTAGE));
@@ -88,7 +87,7 @@ class SuperuserInitializationServiceTest {
         order.verify(initialHoldingsService).initializeHoldingsForAllPlayers(superuser);
         order.verify(strategyConfigRepository).crear(any(StrategyConfig.class));
         order.verify(holdingsValuationService).revalue(eq(999L),
-                any(StrategyConfigEntity.class),
+                any(StrategyConfig.class),
                 eq(ExecutionType.MANUAL));
     }
 

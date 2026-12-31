@@ -25,13 +25,8 @@ public class StrategyConfigRepositoryImpl implements StrategyConfigRepository {
     }
 
     @Override
-    public Optional<StrategyConfigEntity> findFirstByUserIdAndEstado(Long id, StrategyStatus e) {
-        return repository.findFirstByUserIdAndEstado(id, e);
-    }
-
-    @Override
-    public List<StrategyConfigEntity> findAllByUserId(Long id) {
-        return repository.findAllByUserId(id);
+    public Optional<StrategyConfig> findFirstByUserIdAndEstado(Long id, StrategyStatus e) {
+        return repository.findFirstByUserIdAndEstado(id, e).map(mapper::aModelo);
     }
 
     @Override
@@ -42,15 +37,17 @@ public class StrategyConfigRepositoryImpl implements StrategyConfigRepository {
     }
 
     public StrategyConfig crear(StrategyConfig strategyConfig) {
-        UserEntity user = userRepository.findById(strategyConfig.getUsuarioId())
+        UserEntity user = userRepository.findById(strategyConfig.usuarioId())
             .orElseThrow(UserNotFoundException::new);
         StrategyConfigEntity entity = mapper.desdeModelo(strategyConfig, user);
         return mapper.aModelo(repository.save(entity));
     }
 
     @Override
-    public void delete(StrategyConfigEntity strategyConfigEntity) {
-        repository.delete(strategyConfigEntity);
+    public void deletePending(Long userId) {
+        StrategyConfigEntity entity = repository.findFirstByUserIdAndEstado(userId, StrategyStatus.PENDIENTE)
+            .orElseThrow(() -> new IllegalStateException("No pending strategy found for user " + userId));
+        repository.delete(entity);
     }
 
     @Override

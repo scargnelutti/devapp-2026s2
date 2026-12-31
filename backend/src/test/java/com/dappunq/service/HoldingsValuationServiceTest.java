@@ -54,11 +54,10 @@ class HoldingsValuationServiceTest {
                 "Forward", 0, 100, 0, 0, 0, 0, 0f, 50f, 1f, 0);
         player.setId(1L);
         Holding holding = new Holding(user.getId(), player.getId(), 100, BigDecimal.valueOf(3), 0);
-        StrategyConfigEntity config = new StrategyConfigEntity(user,
-                StrategyType.ESTRATEGIA_A,
-                mapper.write(Map.of(Metric.GOALS, BigDecimal.valueOf(30), Metric.ASSISTS, BigDecimal.valueOf(25),
+        StrategyConfig config = new StrategyConfig(user.getId(), StrategyType.ESTRATEGIA_A,
+                Map.of(Metric.GOALS, BigDecimal.valueOf(30), Metric.ASSISTS, BigDecimal.valueOf(25),
                         Metric.PASS_SUCCESS_PERCENTAGE, BigDecimal.valueOf(15), Metric.AERIALS_WON, BigDecimal.valueOf(15),
-                        Metric.TIMES_MAN_OF_THE_MATCH, BigDecimal.valueOf(15))),
+                        Metric.TIMES_MAN_OF_THE_MATCH, BigDecimal.valueOf(15)),
                 StrategyStatus.ACTUAL, Instant.now());
         when(holdings.findByUserId(1L)).thenReturn(List.of(holding));
 

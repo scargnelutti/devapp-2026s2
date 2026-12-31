@@ -2,8 +2,8 @@ package com.dappunq.integration;
 
 import com.dappunq.TestUtils;
 import com.dappunq.model.valuation.StrategyStatus;
+import com.dappunq.persistence.JpaStrategyConfigRepository;
 import com.dappunq.persistence.JpaUserEntityRepository;
-import com.dappunq.persistence.StrategyConfigRepository;
 import com.dappunq.service.SuperuserInitializationService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -44,7 +44,7 @@ class SuperuserInitializationIntegrationTest {
     private JpaUserEntityRepository userRepository;
 
     @Autowired
-    private StrategyConfigRepository strategyRepository;
+    private JpaStrategyConfigRepository jpaStrategyRepository;
 
     @BeforeEach
     void setUp() {
@@ -58,8 +58,7 @@ class SuperuserInitializationIntegrationTest {
         initializationService.initializeSuperuser();
         initializationService.initializeSuperuser();
 
-        Long superuserId = userRepository.findByNombreIgnoreCase("superuser").orElseThrow().getId();
-        assertEquals(1, strategyRepository.findAllByUserId(superuserId).stream()
+        assertEquals(1, jpaStrategyRepository.findAll().stream()
                 .filter(strategy -> strategy.getEstado() == StrategyStatus.ACTUAL)
                 .count());
     }
