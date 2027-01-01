@@ -2,7 +2,6 @@ package com.dappunq.persistence;
 
 import com.dappunq.model.User;
 import com.dappunq.model.order.SaldoCreditos;
-import com.dappunq.persistence.entities.UserEntity;
 
 import java.util.Optional;
 
@@ -14,5 +13,4 @@ public interface UserRepository {
     Optional<User> findByEmail(String email);
     long countRegisteredUsers();
 
-    UserEntity getReferenceById(Long id);
 }

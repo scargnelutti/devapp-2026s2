@@ -1,8 +1,8 @@
 package com.dappunq.service;
 
 import com.dappunq.model.valuation.*;
-import com.dappunq.persistence.JpaUserEntityRepository;
 import com.dappunq.persistence.StrategyConfigRepository;
+import com.dappunq.persistence.UserRepository;
 import com.dappunq.persistence.ValuationPersistenceMapper;
 import com.dappunq.persistence.entities.UserEntity;
 import org.junit.jupiter.api.BeforeEach;
@@ -26,7 +26,7 @@ import static org.mockito.Mockito.when;
 class StrategyConfigurationServiceTest {
 
     @Mock
-    private JpaUserEntityRepository userRepository;
+    private UserRepository userRepository;
 
     @Mock
     private StrategyConfigRepository strategyConfigRepository;

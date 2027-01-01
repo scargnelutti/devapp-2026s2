@@ -10,6 +10,5 @@ import java.util.Optional;
 public interface JpaStrategyConfigRepository extends JpaRepository<StrategyConfigEntity, Long> {
 
     Optional<StrategyConfigEntity> findFirstByUserIdAndEstado(Long id, StrategyStatus e);
-    List<StrategyConfigEntity> findAllByUserId(Long id);
     List<StrategyConfigEntity> findAllByEstado(StrategyStatus e);
 }

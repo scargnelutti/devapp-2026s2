@@ -1,10 +1,10 @@
 package com.dappunq.service;
 
+import com.dappunq.model.User;
 import com.dappunq.model.valuation.Holding;
 import com.dappunq.persistence.HoldingRepository;
 import com.dappunq.persistence.PlayerRepository;
 import com.dappunq.persistence.entities.PlayerEntity;
-import com.dappunq.persistence.entities.UserEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,7 +27,7 @@ public class InitialHoldingsService {
     }
 
     @Transactional
-    public Holding initializeHoldingForPlayer(PlayerEntity player, UserEntity superuser) {
+    public Holding initializeHoldingForPlayer(PlayerEntity player, User superuser) {
         return holdingRepository.findByUserIdAndPlayerId(superuser.getId(), player.getId())
                 .orElseGet(() -> holdingRepository.crear(new Holding(
                     superuser.getId(),
@@ -38,7 +38,7 @@ public class InitialHoldingsService {
     }
 
     @Transactional
-    public void initializeHoldingsForAllPlayers(UserEntity superuser) {
+    public void initializeHoldingsForAllPlayers(User superuser) {
         List<PlayerEntity> players = playerRepository.findAll();
         for (PlayerEntity player : players) {
             boolean exists = holdingRepository.existsByPlayerId(player.getId());
@@ -51,7 +51,7 @@ public class InitialHoldingsService {
         return holdingRepository.count() == 0;
     }
 
-    private void saveHoldingIfNotExists(UserEntity superuser, PlayerEntity player, boolean exists) {
+    private void saveHoldingIfNotExists(User superuser, PlayerEntity player, boolean exists) {
         if (!exists) {
             holdingRepository.crear(new Holding(
                 superuser.getId(),

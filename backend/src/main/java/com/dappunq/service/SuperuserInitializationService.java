@@ -1,11 +1,10 @@
 package com.dappunq.service;
 
+import com.dappunq.model.User;
 import com.dappunq.model.valuation.*;
-import com.dappunq.persistence.JpaUserEntityRepository;
 import com.dappunq.persistence.StrategyConfigRepository;
+import com.dappunq.persistence.UserRepository;
 import com.dappunq.persistence.ValuationPersistenceMapper;
-import com.dappunq.persistence.entities.StrategyConfigEntity;
-import com.dappunq.persistence.entities.UserEntity;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -20,8 +19,7 @@ import java.util.Map;
 public class SuperuserInitializationService {
 
     public static final String DEFAULT_SUPERUSER_NAME = "superuser";
-    // TODO: desacoplar de JPA
-    private final JpaUserEntityRepository userRepository;
+    private final UserRepository userRepository;
     private final StrategyConfigRepository strategyConfigRepository;
     private final HoldingsValuationService holdingsValuationService;
     private final ValuationPersistenceMapper mapper;
@@ -31,7 +29,7 @@ public class SuperuserInitializationService {
     @Value("${valuation.superuser.username:superuser}")
     private String superuserUsername = DEFAULT_SUPERUSER_NAME;
 
-    public SuperuserInitializationService(JpaUserEntityRepository userRepository,
+    public SuperuserInitializationService(UserRepository userRepository,
                                           StrategyConfigRepository strategyConfigRepository,
                                           ValuationPersistenceMapper mapper,
                                           PasswordEncoder passwordEncoder,
@@ -45,16 +43,16 @@ public class SuperuserInitializationService {
         this.initialHoldingsService = initialHoldingsService;
     }
 
-    public UserEntity getOrCreateSuperuser() {
+    public User getOrCreateSuperuser() {
         return userRepository.findByNombreIgnoreCase(superuserUsername)
-                .orElseGet(() -> userRepository.save(new UserEntity(
+                .orElseGet(() -> userRepository.save(new User(
                         superuserUsername,
                         "superuser@example.com",
                         passwordEncoder.encode("superuser_password")
                 )));
     }
 
-    public StrategyConfig initializeSuperuserStrategy(UserEntity superuser) {
+    public StrategyConfig initializeSuperuserStrategy(User superuser) {
         return strategyConfigRepository.findFirstByUserIdAndEstado(superuser.getId(), StrategyStatus.ACTUAL)
                 .orElseGet(() -> {
                     Map<Metric, BigDecimal> weights = new EnumMap<>(Metric.class);
@@ -77,7 +75,7 @@ public class SuperuserInitializationService {
     @Transactional
     public void initializeSuperuser() {
         // TODO: ver de poner todo dentro del if
-        UserEntity superuser = getOrCreateSuperuser();
+        User superuser = getOrCreateSuperuser();
         if (initialHoldingsService.thereAreNoHoldings()) {
             initialHoldingsService.initializeHoldingsForAllPlayers(superuser);
             StrategyConfig config = initializeSuperuserStrategy(superuser);

@@ -1,5 +1,6 @@
 package com.dappunq.service;
 
+import com.dappunq.model.User;
 import com.dappunq.model.valuation.Holding;
 import com.dappunq.persistence.HoldingRepository;
 import com.dappunq.persistence.PlayerRepository;
@@ -34,14 +35,14 @@ class InitialHoldingsServiceTest {
     private PlayerRepository playerRepository;
 
     private InitialHoldingsService initialHoldingsService;
-    private UserEntity superuser;
+    private User superuser;
     private PlayerEntity player1;
     private PlayerEntity player2;
 
     @BeforeEach
     void setUp() {
         initialHoldingsService = new InitialHoldingsService(holdingRepository, playerRepository);
-        superuser = new UserEntity(999L, "superuser", "superuser@example.com", "hash999", null);
+        superuser = new User(999L, "superuser", "superuser@example.com", "hash999");
 
         TeamEntity team = new TeamEntity(1L, "Team A");
         LeagueEntity league = new LeagueEntity(1L, "League A", "Region A");

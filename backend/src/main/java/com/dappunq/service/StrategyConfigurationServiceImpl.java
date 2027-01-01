@@ -2,10 +2,9 @@ package com.dappunq.service;
 
 import com.dappunq.exception.UserNotFoundException;
 import com.dappunq.model.valuation.*;
-import com.dappunq.persistence.JpaUserEntityRepository;
 import com.dappunq.persistence.StrategyConfigRepository;
+import com.dappunq.persistence.UserRepository;
 import com.dappunq.persistence.ValuationPersistenceMapper;
-import com.dappunq.persistence.entities.UserEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,11 +16,11 @@ import java.util.Optional;
 @Service
 public class StrategyConfigurationServiceImpl implements StrategyConfigurationService {
 
-    private final JpaUserEntityRepository users;
+    private final UserRepository users;
     private final StrategyConfigRepository configs;
     private final ValuationPersistenceMapper mapper;
 
-    public StrategyConfigurationServiceImpl(JpaUserEntityRepository users,
+    public StrategyConfigurationServiceImpl(UserRepository users,
                                             StrategyConfigRepository configs,
                                             ValuationPersistenceMapper mapper) {
         this.users = users;

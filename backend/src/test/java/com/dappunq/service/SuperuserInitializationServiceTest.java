@@ -1,10 +1,10 @@
 package com.dappunq.service;
 
+import com.dappunq.model.User;
 import com.dappunq.model.valuation.*;
-import com.dappunq.persistence.JpaUserEntityRepository;
 import com.dappunq.persistence.StrategyConfigRepository;
+import com.dappunq.persistence.UserRepository;
 import com.dappunq.persistence.ValuationPersistenceMapper;
-import com.dappunq.persistence.entities.UserEntity;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -25,7 +25,7 @@ import static org.mockito.Mockito.*;
 class SuperuserInitializationServiceTest {
 
     @Mock
-    private JpaUserEntityRepository userRepository;
+    private UserRepository userRepository;
 
     @Mock
     private StrategyConfigRepository strategyConfigRepository;
@@ -42,12 +42,12 @@ class SuperuserInitializationServiceTest {
 
     private final ValuationPersistenceMapper mapper = new ValuationPersistenceMapper();
     private SuperuserInitializationService suService;
-    private UserEntity superuser;
+    private User superuser;
 
     @BeforeEach
     void setUp() {
         suService = new SuperuserInitializationService(userRepository, strategyConfigRepository, mapper, passwordEncoder, holdingsValuationService, null);
-        superuser = new UserEntity(999L, "superuser", "superuser@example.com", "hash999", null);
+        superuser = new User(999L, "superuser", "superuser@example.com", "hash999");
     }
 
     @Test
