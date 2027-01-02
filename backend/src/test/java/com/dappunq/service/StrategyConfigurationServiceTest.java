@@ -3,7 +3,6 @@ package com.dappunq.service;
 import com.dappunq.model.valuation.*;
 import com.dappunq.persistence.StrategyConfigRepository;
 import com.dappunq.persistence.UserRepository;
-import com.dappunq.persistence.ValuationPersistenceMapper;
 import com.dappunq.persistence.entities.UserEntity;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -31,7 +30,6 @@ class StrategyConfigurationServiceTest {
     @Mock
     private StrategyConfigRepository strategyConfigRepository;
 
-    private final ValuationPersistenceMapper mapper = new ValuationPersistenceMapper();
     private StrategyConfigurationServiceImpl service;
 
     private UserEntity user;

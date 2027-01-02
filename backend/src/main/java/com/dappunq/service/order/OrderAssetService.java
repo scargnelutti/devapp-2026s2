@@ -161,14 +161,6 @@ public class OrderAssetService {
                 .orElse(false);
     }
 
-    private SaldoCreditos saldo(User user) {
-        return user.getSaldoCreditos();
-    }
-
-    private void actualizarSaldo(User user, SaldoCreditos saldo) {
-        user.setSaldoCreditos(saldo);
-    }
-
     private TenenciaTokens tokens(Holding holding) {
         return new TenenciaTokens(holding.getTokens(), holding.getTokensBloqueados());
     }
@@ -196,7 +188,6 @@ public class OrderAssetService {
                 .orElseThrow(() -> new OrdenException(CodigoErrorOrden.ESTRATEGIA_INACTIVA,
                         "El comprador debe tener una Estrategia de Valuación activa"));
         PlayerSnapshot target = valuationMapper.toSnapshot(player);
-        Map<Metric, BigDecimal> weights = active.weights();
         EnumMap<Metric, NormalizationRange> ranges = new EnumMap<>(Metric.class);
         normalizationRangeRepository.findCurrentRanges().forEach(entity ->
                 ranges.put(entity.getMetric(), valuationMapper.toNormalizationRange(entity)));

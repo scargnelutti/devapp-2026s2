@@ -1,7 +1,6 @@
 package com.dappunq.persistence;
 
 import com.dappunq.exception.UserNotFoundException;
-import com.dappunq.model.EmailNormalizer;
 import com.dappunq.model.User;
 import com.dappunq.model.order.SaldoCreditos;
 import com.dappunq.persistence.entities.UserEntity;
@@ -63,15 +62,6 @@ public class UserRepositoryImpl implements UserRepository {
             return Optional.empty();
         }
         return jpaUserEntityRepository.findByNombreIgnoreCase(nombre.trim()).map(userMapper::toDomain);
-    }
-
-    @Override
-    public Optional<User> findByEmail(String email) {
-        if (email == null || email.isBlank()) {
-            return Optional.empty();
-        }
-        return jpaUserEntityRepository.findByNormalizedEmail(EmailNormalizer.normalize(email))
-                .map(userMapper::toDomain);
     }
 
     @Override

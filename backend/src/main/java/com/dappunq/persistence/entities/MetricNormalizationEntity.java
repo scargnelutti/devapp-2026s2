@@ -47,7 +47,4 @@ public class MetricNormalizationEntity {
         return maximumValue;
     }
 
-    public Instant getCalculatedAt() {
-        return calculatedAt;
-    }
 }

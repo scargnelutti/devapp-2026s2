@@ -58,8 +58,6 @@ public class BeneficioCompraEntity {
     public Long getUsuarioId() { return usuarioId; }
     public TipoBeneficio getTipo() { return tipo; }
     public EstadoBeneficio getEstado() { return estado; }
-    public void setEstado(EstadoBeneficio estado) { this.estado = estado; }
     public LocalDateTime getFechaDisponible() { return fechaDisponible; }
     public Long getOrdenConsumoId() { return ordenConsumoId; }
-    public void setOrdenConsumoId(Long ordenConsumoId) { this.ordenConsumoId = ordenConsumoId; }
 }

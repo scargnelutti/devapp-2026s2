@@ -107,16 +107,8 @@ public class PlayerEntity {
         return externalId;
     }
 
-    public void setExternalId(Long externalId) {
-        this.externalId = externalId;
-    }
-
     public String getName() {
         return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
     }
 
     public TeamEntity getTeam() {

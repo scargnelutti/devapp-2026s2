@@ -14,6 +14,7 @@ public record StrategyConfig(Long usuarioId, StrategyType tipoEstrategia, Map<Me
         validate(tipoEstrategia, weights);
     }
 
+    // TODO: sacar este validate public
     public void validate() {
         validate(tipoEstrategia, weights);
     }

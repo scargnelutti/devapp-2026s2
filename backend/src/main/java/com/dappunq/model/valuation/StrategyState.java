@@ -41,6 +41,4 @@ public class StrategyState {
     public StrategyType getTipoEstrategiaPendiente() { return tipoEstrategiaPendiente; }
     public Map<Metric, BigDecimal> getPesosPendiente() { return pesosPendiente; }
     public Instant getVigenteDesdePendiente() { return vigenteDesdePendiente; }
-
-    public StrategyStatus estado() { return estadoActual; }
 }

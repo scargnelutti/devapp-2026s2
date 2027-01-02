@@ -91,29 +91,12 @@ public class HoldingEntity {
         return tokensBloqueados;
     }
 
-    public Integer getTokensDisponibles() {
-        return tokens - tokensBloqueados;
-    }
-
     public BigDecimal getValorTotal() {
         return valorTotal;
     }
 
     public BigDecimal getValorUnitario() {
         return valorUnitario;
-    }
-
-    public void valuate(BigDecimal v) {
-        if (v == null || v.compareTo(BigDecimal.ZERO) < 0) {
-            throw new ValuationDomainException("El valor unitario no puede ser negativo");
-        }
-        this.valorUnitario = v.setScale(2, RoundingMode.HALF_UP);
-        this.valorTotal = this.valorUnitario.multiply(BigDecimal.valueOf(tokens)).setScale(2, RoundingMode.HALF_UP);
-    }
-
-    public void actualizarTokens(int cantidad, int bloqueados) {
-        this.tokens = cantidad;
-        this.tokensBloqueados = bloqueados;
     }
 
     public void setUser(UserEntity user) {

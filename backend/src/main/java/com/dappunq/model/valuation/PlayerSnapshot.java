@@ -32,7 +32,6 @@ public class PlayerSnapshot {
         this.appearances = appearances;
     }
 
-    public Long getJugadorId() { return jugadorId; }
     public String getPosition() { return position; }
     public Integer getGoals() { return goals; }
     public Integer getAssists() { return assists; }

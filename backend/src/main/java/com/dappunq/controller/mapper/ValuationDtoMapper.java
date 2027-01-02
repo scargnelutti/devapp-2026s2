@@ -72,18 +72,4 @@ public class ValuationDtoMapper {
         );
     }
 
-    public StrategyStateResponse strategy(StrategyConfigEntity e, Map<Metric, BigDecimal> weights) {
-        return new StrategyStateResponse(e.getTipoEstrategia(), weights, e.getEstado(), e.getVigenteDesde());
-    }
-
-    public HoldingResponse holding(HoldingEntity h) {
-        return new HoldingResponse(
-                h.getId(),
-                h.getUser().getId(),
-                h.getPlayer().getId(),
-                h.getTokens(),
-                h.getValorTotal(),
-                h.getValorUnitario()
-        );
-    }
 }

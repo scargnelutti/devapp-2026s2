@@ -18,14 +18,4 @@ public class ValuationMapper {
         return new ValuationEntity(user, player, valuation.getValorUnitario(), valuation.getTipoEstrategia(), valuation.getTipoEjecucion());
     }
 
-    public ValuationEntity actualizarDesdeModelo(ValuationEntity entity, Valuation fuente, UserEntity userFuente, PlayerEntity playerFuente) {
-        entity.setUser(userFuente);
-        entity.setPlayer(playerFuente);
-        entity.setValorUnitario(fuente.getValorUnitario());
-        entity.setTipoEstrategia(fuente.getTipoEstrategia());
-        entity.setEjecutadoEn(fuente.getEjecutadoEn());
-        entity.setTipoEjecucion(fuente.getTipoEjecucion());
-        entity.setIsCurrent(fuente.getEsActual());
-        return entity;
-    }
 }

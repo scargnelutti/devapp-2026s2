@@ -59,10 +59,7 @@ public class InvitacionEntity {
     public Long getInvitadorId() { return invitadorId; }
     public String getEmailNormalizado() { return emailNormalizado; }
     public EstadoInvitacion getEstado() { return estado; }
-    public void setEstado(EstadoInvitacion estado) { this.estado = estado; }
     public LocalDateTime getFechaCreacion() { return fechaCreacion; }
     public LocalDateTime getFechaEnvio() { return fechaEnvio; }
-    public void setFechaEnvio(LocalDateTime fechaEnvio) { this.fechaEnvio = fechaEnvio; }
     public Long getInvitadoId() { return invitadoId; }
-    public void setInvitadoId(Long invitadoId) { this.invitadoId = invitadoId; }
 }

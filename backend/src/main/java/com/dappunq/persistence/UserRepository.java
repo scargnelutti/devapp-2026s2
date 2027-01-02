@@ -10,10 +10,7 @@ public interface UserRepository {
     Optional<User> findById(Long id);
     Optional<SaldoCreditos> findSaldoCreditosById(Long id);
     Optional<User> findByNombreIgnoreCase(String nombre);
-    Optional<User> findByEmail(String email);
     long countRegisteredUsers();
-
     Optional<User> findByIdForUpdate(Long id);
-
     void actualizar(User usuario);
 }

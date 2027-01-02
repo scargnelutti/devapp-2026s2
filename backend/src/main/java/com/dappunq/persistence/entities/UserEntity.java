@@ -94,10 +94,6 @@ public class UserEntity {
         return createdAt;
     }
 
-    public void setCreatedAt(LocalDateTime createdAt) {
-        this.createdAt = createdAt;
-    }
-
     public BigDecimal getCreditosDisponibles() {
         return creditosDisponibles;
     }
