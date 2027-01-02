@@ -66,8 +66,8 @@ public class ValuationPersistenceMapper {
                 entity.getUser().getId(),
                 entity.getPlayer().getId(),
                 entity.getTokens(),
-                entity.getValorUnitario()
-        );
+                entity.getValorUnitario(),
+            0);
     }
 
     public Valuation toModel(ValuationEntity entity) {
@@ -78,9 +78,10 @@ public class ValuationPersistenceMapper {
             entity.getUser().getId(),
             entity.getPlayer().getId(),
             entity.getValorUnitario(),
-            entity.getEstrategia(),
+            entity.getTipoEstrategia(),
             entity.getEjecutadoEn(),
-            entity.getTipoEjecucion()
+            entity.getTipoEjecucion(),
+            entity.getIsCurrent()
         );
     }
 }

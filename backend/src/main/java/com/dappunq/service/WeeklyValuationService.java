@@ -1,5 +1,6 @@
 package com.dappunq.service;
 
+import com.dappunq.exception.PlayerNotFoundException;
 import com.dappunq.model.valuation.*;
 import com.dappunq.persistence.*;
 import com.dappunq.persistence.entities.*;
@@ -68,43 +69,42 @@ public class WeeklyValuationService {
         normalizationRangeRepository.replaceCurrentRanges(ranges);
 
         // 1. Aplicar estrategias pendientes antes de recalcular
-        List<StrategyConfigEntity> pendingList = strategyConfigRepository.findAllByEstado(StrategyStatus.PENDIENTE);
-        log.info("Aplicando {} estrategias pendientes a estado ACTUAL", pendingList.size());
-        for (StrategyConfigEntity pending : pendingList) {
-            strategyConfigRepository.findFirstByUserIdAndEstado(pending.getUser().getId(), StrategyStatus.ACTUAL)
-                    .ifPresent(strategyConfigRepository::delete);
-            pending.setEstado(StrategyStatus.ACTUAL);
-            pending.setVigenteDesde(Instant.now(clock));
-            strategyConfigRepository.save(pending);
-        }
+        strategyConfigRepository.aplicarEstrategiasPendientes();
 
         // 2. Recalcular tenencias de usuarios con tipo actual (omitir usuarios sin tipo)
-        List<StrategyConfigEntity> activeConfigs = strategyConfigRepository.findAllByEstado(StrategyStatus.ACTUAL);
+        List<StrategyConfig> activeConfigs = strategyConfigRepository.findAllByEstado(StrategyStatus.ACTUAL);
         int recalculatedHoldings = 0;
+        /*
+         TODO: optimizar
+         1. quizá deba ser pragmático y recibir la Entity de una
+         2. O calcular el valor en la DB.
+         3. O hacer un find del player, pero eso es muy costoso (creo que N+1)
+         */
+        for (StrategyConfig activeConfig : activeConfigs) {
+            Long userId = activeConfig.usuarioId();
+            List<Holding> userHoldings = holdingRepository.findByUserId(userId);
 
-        for (StrategyConfigEntity activeConfig : activeConfigs) {
-            Long userId = activeConfig.getUser().getId();
-            StrategyConfig domain = new StrategyConfig(activeConfig.getTipoEstrategia(), mapper.read(activeConfig.getPesos()));
-            List<HoldingEntity> userHoldings = holdingRepository.findByUserId(userId);
-
-            for (HoldingEntity holding : userHoldings) {
-                PlayerSnapshot playerSnapshot = mapper.toSnapshot(holding.getPlayer());
-                BigDecimal unitValue = calculator.calculate(playerSnapshot, domain, context,
+            for (Holding holding : userHoldings) {
+                PlayerEntity player = playerRepository.findById(holding.getJugadorId())
+                    .orElseThrow(() -> new PlayerNotFoundException(holding.getJugadorId()));
+                PlayerSnapshot playerSnapshot = mapper.toSnapshot(player);
+                BigDecimal unitValue = calculator.calculate(playerSnapshot, activeConfig, context,
                         holding.getValorUnitario());
                 holding.valuate(unitValue);
-                holdingRepository.save(holding);
+                holdingRepository.actualizar(holding);
 
-                ValuationEntity valuacionActual = valuationRepository.findCurrentByUserAndPlayer(holding.getUser().getId(), holding.getPlayer().getId())
+                Valuation valuacionActual = valuationRepository.findCurrentByUserAndPlayer(holding.getUsuarioId(), holding.getJugadorId())
                     .orElseThrow(() -> new ValuationDomainException("Si existe la tenencia, entonces debe existir al menos una valuacion"));
 
-                valuacionActual.setIsCurrent(false);
-                valuationRepository.saveAndFlush(valuacionActual);
-                valuationRepository.save(new ValuationEntity(
-                    holding.getUser(),
-                    holding.getPlayer(),
+                valuationRepository.actualizar(new Valuation(
+                    valuacionActual.getId(),
+                    holding.getUsuarioId(),
+                    holding.getJugadorId(),
                     unitValue,
-                    domain.tipo(),
-                    executionType
+                    activeConfig.tipoEstrategia(),
+                    Instant.now(),
+                    executionType,
+                    true
                 ));
                 recalculatedHoldings++;
             }

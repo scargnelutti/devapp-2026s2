@@ -1,13 +1,13 @@
 package com.dappunq.service;
 
+import com.dappunq.exception.PlayerNotFoundException;
+import com.dappunq.exception.UserNotFoundException;
+import com.dappunq.model.User;
 import com.dappunq.model.order.Orden;
 import com.dappunq.model.order.TipoOperacionOrden;
 import com.dappunq.model.valuation.*;
 import com.dappunq.persistence.*;
-import com.dappunq.persistence.entities.HoldingEntity;
-import com.dappunq.persistence.entities.MetricNormalizationEntity;
-import com.dappunq.persistence.entities.StrategyConfigEntity;
-import com.dappunq.persistence.entities.ValuationEntity;
+import com.dappunq.persistence.entities.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -16,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.math.MathContext;
 import java.math.RoundingMode;
+import java.time.Instant;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -30,21 +31,23 @@ public class HoldingsValuationService {
     private final ValuationPersistenceMapper mapper;
     private final NormalizationRangeRepository normalizationRangeRepository;
     private final PlayerValuationCalculator calculator = new PlayerValuationCalculator();
+    private final UserRepository userRepository;
 
     public HoldingsValuationService(HoldingRepository holdings,
                                     ValuationRepository valuationRepository,
                                     PlayerRepository players,
                                     ValuationPersistenceMapper mapper,
-                                    NormalizationRangeRepository normalizationRangeRepository) {
+                                    NormalizationRangeRepository normalizationRangeRepository, UserRepository userRepository) {
         this.holdings = holdings;
         this.valuationRepository = valuationRepository;
         this.players = players;
         this.mapper = mapper;
         this.normalizationRangeRepository = normalizationRangeRepository;
+        this.userRepository = userRepository;
     }
 
     @Transactional
-    public int revalue(Long userId, StrategyConfigEntity ce, ExecutionType type) {
+    public int revalue(Long userId, StrategyConfig config, ExecutionType type) {
         NormalizationContext context = currentNormalizationContext();
         if (context.isEmpty()) {
             List<PlayerSnapshot> snapshots = players.findAll().stream().map(mapper::toSnapshot).toList();
@@ -54,15 +57,19 @@ public class HoldingsValuationService {
                             range.metric(), range.minimum(), range.maximum(), java.time.Instant.now()))
                     .toList());
         }
-        StrategyConfig c = new StrategyConfig(ce.getTipoEstrategia(), mapper.read(ce.getPesos()));
-        int n = 0;
 
-        for (HoldingEntity h : holdings.findByUserId(userId)) {
-            PlayerSnapshot playerSnapshot = mapper.toSnapshot(h.getPlayer());
-            BigDecimal v = calculator.calculate(playerSnapshot, c, context, h.getValorUnitario());
+        int n = 0;
+        // TODO: optimizar.
+        User user = userRepository.findById(userId)
+            .orElseThrow(UserNotFoundException::new);
+        for (Holding h : holdings.findByUserId(userId)) {
+            PlayerEntity player = players.findById(h.getJugadorId())
+                    .orElseThrow(() -> new PlayerNotFoundException(h.getJugadorId()));
+            PlayerSnapshot playerSnapshot = mapper.toSnapshot(player);
+            BigDecimal v = calculator.calculate(playerSnapshot, config, context, h.getValorUnitario());
             h.valuate(v);
-            holdings.save(h);
-            valuationRepository.save(new ValuationEntity(h.getUser(), h.getPlayer(), v, c.tipo(), type));
+            holdings.actualizar(h);
+            valuationRepository.crear(new Valuation(user.getId(), player.getId(), v, config.tipoEstrategia(), Instant.now(), type, true));
             n++;
         }
         log.info("Revaluadas {} tenencias para el usuario {} con tipo {}", n, userId, type);
@@ -71,9 +78,7 @@ public class HoldingsValuationService {
 
     @Transactional
     public List<Holding> list(Long id) {
-        return holdings.findByUserId(id).stream()
-                .map(mapper::toModel)
-                .toList();
+        return holdings.findByUserId(id);
     }
 
     @Transactional

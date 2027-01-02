@@ -204,7 +204,7 @@ class InvitacionServiceIntegrationTest {
     }
 
     private User createUser(String name) {
-        return users.save(new User(name, name + "@example.com", "password-hash"));
+        return users.crear(new User(name, name + "@example.com", "password-hash"));
     }
 
 }

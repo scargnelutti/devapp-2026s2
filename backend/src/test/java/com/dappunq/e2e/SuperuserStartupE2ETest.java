@@ -45,7 +45,7 @@ class SuperuserStartupE2ETest {
                 null,
                 null));
         when(holdings.list(1L)).thenReturn(List.of(
-                new Holding(1L, 8L, 100, new BigDecimal("2.00"))));
+                new Holding(1L, 8L, 100, new BigDecimal("2.00"), 0)));
 
         MockMvc mockMvc = standaloneSetup(new HoldingControllerRest(
             holdings, new ValuationDtoMapper(), orderService)).build();

@@ -1,0 +1,14 @@
+package com.dappunq.persistence;
+
+import com.dappunq.model.valuation.StrategyStatus;
+import com.dappunq.persistence.entities.StrategyConfigEntity;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.List;
+import java.util.Optional;
+
+public interface JpaStrategyConfigRepository extends JpaRepository<StrategyConfigEntity, Long> {
+
+    Optional<StrategyConfigEntity> findFirstByUserIdAndEstado(Long id, StrategyStatus e);
+    List<StrategyConfigEntity> findAllByEstado(StrategyStatus e);
+}

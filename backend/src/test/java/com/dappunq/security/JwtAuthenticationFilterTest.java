@@ -1,6 +1,7 @@
 package com.dappunq.security;
 
 import com.dappunq.model.User;
+import com.dappunq.model.order.SaldoCreditos;
 import jakarta.servlet.FilterChain;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -16,6 +17,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -40,7 +42,7 @@ class JwtAuthenticationFilterTest {
         request.addHeader(HttpHeaders.AUTHORIZATION, "Bearer valid-token");
         MockHttpServletResponse response = new MockHttpServletResponse();
         FilterChain chain = new MockFilterChain();
-        UserDetails user = new UserPrincipal(new User(42L, "usuario1", "usuario1@example.com", "secret"));
+        UserDetails user = new UserPrincipal(new User(42L, "usuario1", "usuario1@example.com", "secret", mock(SaldoCreditos.class)));
 
         when(jwtService.extractUsername("valid-token")).thenReturn("usuario1");
         when(userDetailsService.loadUserByUsername("usuario1")).thenReturn(user);

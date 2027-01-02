@@ -7,12 +7,9 @@ import com.dappunq.model.order.EstadoOrden;
 import com.dappunq.model.order.Orden;
 import com.dappunq.model.order.TipoOperacionOrden;
 import com.dappunq.model.order.exception.OrdenException;
-import com.dappunq.model.valuation.Metric;
-import com.dappunq.model.valuation.StrategyStatus;
-import com.dappunq.model.valuation.StrategyType;
+import com.dappunq.model.valuation.*;
 import com.dappunq.persistence.*;
 import com.dappunq.persistence.entities.*;
-import com.dappunq.persistence.invitacion.JpaInvitacionEntityRepository;
 import com.dappunq.persistence.order.JpaOrdenEntityRepository;
 import com.dappunq.persistence.order.OrdenEntity;
 import com.dappunq.service.AuthService;
@@ -78,13 +75,10 @@ class OrderMarketIntegrationTest {
     @Autowired private LeagueRepository leagues;
     @Autowired private HoldingRepository holdings;
     @Autowired private JpaOrdenEntityRepository orders;
-    @Autowired private ValuationRepository valuationHistory;
-    @Autowired private ApiKeyRepository apiKeys;
     @Autowired private ValuationPersistenceMapper valuationMapper;
 
     @Autowired private InvitacionService invitacionService;
     @Autowired private AuthService authService;
-    @Autowired private JpaInvitacionEntityRepository invitationRepository;
 
     private UserEntity buyer;
     private UserEntity seller;
@@ -93,12 +87,11 @@ class OrderMarketIntegrationTest {
     @BeforeEach
     void setUp() {
         testUtils.cleanDatabase();
-//        TODO: ver si hacer un cleanDatabase() especializado
-//        clean();
+
         buyer = userWithStrategy("buyer");
         seller = userWithStrategy("seller");
         player = createPlayer();
-        holdings.save(new HoldingEntity(seller, player, 10, new BigDecimal("5.00")));
+        holdings.crear(new Holding(seller.getId(), player.getId(), 10, new BigDecimal("5.00"), 0));
     }
 
     @Test
@@ -115,8 +108,8 @@ class OrderMarketIntegrationTest {
         assertEquals(BigDecimal.ZERO.setScale(2), user(buyer.getId()).getCreditosBloqueados());
         assertEquals(0, user(seller.getId()).getCreditosDisponibles().compareTo(new BigDecimal("160.00")));
 
-        HoldingEntity buyerHolding = holdings.findByUserIdAndPlayerId(buyer.getId(), player.getId()).orElseThrow();
-        HoldingEntity sellerHolding = holdings.findByUserIdAndPlayerId(seller.getId(), player.getId()).orElseThrow();
+        Holding buyerHolding = holdings.findByUserIdAndPlayerId(buyer.getId(), player.getId()).orElseThrow();
+        Holding sellerHolding = holdings.findByUserIdAndPlayerId(seller.getId(), player.getId()).orElseThrow();
         assertEquals(3, buyerHolding.getTokens());
         assertNotEquals(new BigDecimal("21.00"), buyerHolding.getValorUnitario());
         assertEquals(7, sellerHolding.getTokens());
@@ -184,7 +177,7 @@ class OrderMarketIntegrationTest {
                 .orElseThrow().getTokensBloqueados());
 
         UserEntity withoutStrategy = users.save(new UserEntity("seller_without_strategy", "seller-no-strategy@example.com", "password"));
-        holdings.save(new HoldingEntity(withoutStrategy, player, 5));
+        holdings.crear(new Holding(withoutStrategy.getId(), player.getId(), 5, null, 0));
         var sinEstrategiaRequest = request(withoutStrategy, 1, "10.00", "0.00");
         assertThrows(OrdenException.class, () -> crearVenta(sinEstrategiaRequest));
         assertEquals(0, holdings.findByUserIdAndPlayerId(withoutStrategy.getId(), player.getId())
@@ -241,7 +234,7 @@ class OrderMarketIntegrationTest {
     @Test
     void superuserLiquidezTienePrioridadSiHayTokensLibres() {
         UserEntity superuser = userWithStrategy("superuser");
-        holdings.save(new HoldingEntity(superuser, player, 5));
+        holdings.crear(new Holding(superuser.getId(), player.getId(), 5, null, 0));
 
         var executedBuy = crearCompra(request(buyer, 2, "15.00", "1.00"));
 
@@ -254,7 +247,7 @@ class OrderMarketIntegrationTest {
     @Test
     void superuserSinInventarioSuficienteNoCreaVentaYNoSeAutoCoincide() {
         UserEntity superuser = userWithStrategy("superuser");
-        holdings.save(new HoldingEntity(superuser, player, 1));
+        holdings.crear(new Holding(superuser.getId(), player.getId(), 1, null, 0));
 
         var pendingBuy = crearCompra(request(buyer, 2, "15.00", "1.00"));
         assertEquals(EstadoOrden.PENDIENTE, pendingBuy.getEstado());
@@ -292,7 +285,7 @@ class OrderMarketIntegrationTest {
     @Test
     void unaCompraConDescuentoTieneUnPrecioLiquidadoMenorAlDeLaContraparte() {
         UserEntity superuser = userWithStrategy("superuser");
-        holdings.save(new HoldingEntity(superuser, player, 2));
+        holdings.crear(new Holding(superuser.getId(), player.getId(), 2, null, 0));
 
         Orden compra = crearCompra(request(buyer, 1, "1.00", "0.00"));
         assertEquals(EstadoOrden.EJECUTADA, compra.getEstado());
@@ -312,7 +305,7 @@ class OrderMarketIntegrationTest {
     @Test
     void habiendoDosComprasPendientesSoloSeAplicaDescuentoALaPrimeraEnEjecutarse() {
         UserEntity superuser = userWithStrategy("superuser");
-        holdings.save(new HoldingEntity(superuser, player, 4));
+        holdings.crear(new Holding(superuser.getId(), player.getId(), 4, null, 0));
         crearCompra(request(buyer, 4, "1.00", "0.00"));
         invitacionService.invitar(buyer.getId(), "antonio@example.com");
         UserEntity invitado = userWithStrategy("antonio");
@@ -361,8 +354,8 @@ class OrderMarketIntegrationTest {
         weights.put(Metric.PASS_SUCCESS_PERCENTAGE, BigDecimal.valueOf(15));
         weights.put(Metric.AERIALS_WON, BigDecimal.valueOf(15));
         weights.put(Metric.TIMES_MAN_OF_THE_MATCH, BigDecimal.valueOf(15));
-        strategies.save(new StrategyConfigEntity(user, StrategyType.ESTRATEGIA_A,
-                valuationMapper.write(weights), StrategyStatus.ACTUAL, Instant.now()));
+        strategies.crear(new StrategyConfig(user.getId(), StrategyType.ESTRATEGIA_A,
+                weights, StrategyStatus.ACTUAL, Instant.now()));
         return user;
     }
 
@@ -375,19 +368,6 @@ class OrderMarketIntegrationTest {
 
     private UserEntity user(Long id) {
         return users.findById(id).orElseThrow();
-    }
-
-    private void clean() {
-        orders.deleteAll();
-        valuationHistory.deleteAll();
-        holdings.deleteAll();
-        strategies.deleteAll();
-        apiKeys.deleteAll();
-        players.deleteAll();
-        teams.deleteAll();
-        leagues.deleteAll();
-        users.deleteAll();
-        invitationRepository.deleteAll();
     }
 
     private static void await(CountDownLatch latch, long deadline)

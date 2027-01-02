@@ -2,6 +2,7 @@ package com.dappunq.service;
 
 import com.dappunq.exception.PlayerNotFoundException;
 import com.dappunq.exception.UserNotFoundException;
+import com.dappunq.model.User;
 import com.dappunq.model.valuation.*;
 import com.dappunq.persistence.*;
 import com.dappunq.persistence.entities.*;
@@ -22,13 +23,13 @@ public class ValuationServiceImpl implements ValuationService {
     private final PlayerRepository playerRepository;
     private final ValuationPersistenceMapper mapper;
     private final StrategyConfigRepository strategyRepository;
-    private final JpaUserEntityRepository userRepository;
+    private final UserRepository userRepository;
     private final PlayerValuationCalculator calculator = new PlayerValuationCalculator();
 
     public ValuationServiceImpl(ValuationRepository valuationRepository, ValuationPersistenceMapper mapper,
                                 NormalizationRangeRepository normalizationRangeRepository,
                                 PlayerRepository playerRepository, StrategyConfigRepository strategyRepository,
-                                JpaUserEntityRepository userRepository) {
+                                UserRepository userRepository) {
         this.valuationRepository = valuationRepository;
         this.mapper = mapper;
         this.normalizationRangeRepository = normalizationRangeRepository;
@@ -39,7 +40,7 @@ public class ValuationServiceImpl implements ValuationService {
 
     @Override
     public Valuation getCurrentValuation(Long userId, Long playerId) {
-        Optional<ValuationEntity> optionalValuation = valuationRepository.findCurrentByUserAndPlayer(userId, playerId);
+        Optional<Valuation> optionalValuation = valuationRepository.findCurrentByUserAndPlayer(userId, playerId);
         if (optionalValuation.isEmpty()) {
             NormalizationContext context = currentNormalizationContext();
             if (context.isEmpty()) {
@@ -47,39 +48,34 @@ public class ValuationServiceImpl implements ValuationService {
                 context = calculator.buildNormalizationContext(snapshots);
                 normalizationRangeRepository.replaceCurrentRanges(context.ranges().values().stream()
                     .map(range -> new MetricNormalizationEntity(
-                        range.metric(), range.minimum(), range.maximum(), java.time.Instant.now()))
+                        range.metric(), range.minimum(), range.maximum(), Instant.now()))
                     .toList());
             }
             PlayerEntity player = playerRepository.findById(playerId).
                 orElseThrow(() -> new PlayerNotFoundException(playerId));
-            UserEntity user = userRepository.findById(userId).orElseThrow(UserNotFoundException::new);
-            StrategyConfigEntity strategyConfig = strategyRepository.findFirstByUserIdAndEstado(userId, StrategyStatus.ACTUAL)
+            User user = userRepository.findById(userId).orElseThrow(UserNotFoundException::new);
+            StrategyConfig strategyConfig = strategyRepository.findFirstByUserIdAndEstado(userId, StrategyStatus.ACTUAL)
                 .orElseThrow(() -> new ValuationDomainException("No strategy config found for userId: " + userId));
-            BigDecimal v = calculator.calculate(mapper.toSnapshot(player),
-                new StrategyConfig(strategyConfig.getTipoEstrategia(), mapper.read(strategyConfig.getPesos())), context, BigDecimal.ZERO);
-            ValuationEntity result = valuationRepository.save(new ValuationEntity(user, player,
+            BigDecimal v = calculator.calculate(mapper.toSnapshot(player), strategyConfig,
+                context, BigDecimal.ZERO);
+            return valuationRepository.crear(new Valuation(user.getId(), player.getId(),
                 v.setScale(2, RoundingMode.HALF_UP),
-                strategyConfig.getTipoEstrategia(), ExecutionType.MANUAL));
-            return mapper.toModel(result);
+                strategyConfig.tipoEstrategia(), Instant.now(), ExecutionType.MANUAL, true));
         }
-        return mapper.toModel(optionalValuation.get());
+        return optionalValuation.get();
     }
 
     @Override
     public Valuation getClosestValuation(Long userId, Long playerId, Instant date) {
         return valuationRepository.findClosestByUserAndPlayerAndDate(userId, playerId, date)
-                .map(mapper::toModel)
-                .orElseThrow(() ->
-                    new RuntimeException("No closest valuation found for userId: " + userId +
-                        ", playerId: " + playerId + ", and date: " + date));
+            .orElseThrow(() ->
+                new RuntimeException("No closest valuation found for userId: " + userId +
+                    ", playerId: " + playerId + ", and date: " + date));
     }
 
     @Override
     public List<Valuation> getAllValuationsForPlayer(Long userId, Long playerId) {
-        return valuationRepository.findAllByUserAndPlayer(userId, playerId)
-                .stream()
-                .map(mapper::toModel)
-                .toList();
+        return valuationRepository.findAllByUserAndPlayer(userId, playerId);
     }
 
     private NormalizationContext currentNormalizationContext() {

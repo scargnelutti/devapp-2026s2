@@ -1,47 +1,38 @@
 package com.dappunq.persistence;
 
-import com.dappunq.persistence.entities.ValuationEntity;
-import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.query.Param;
+import com.dappunq.model.valuation.Valuation;
 
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
-public interface ValuationRepository extends JpaRepository<ValuationEntity, Long> {
+public interface ValuationRepository {
 
-    @Query("SELECT v FROM ValuationEntity v WHERE v.user.id = :userId AND v.isCurrent = false")
-    List<ValuationEntity> findHistoricalByUser(
-        @Param("userId") Long userId);
+    List<Valuation> findHistoricalByUser(Long userId);
 
-    @Query("SELECT v FROM ValuationEntity v WHERE v.user.id = :userId AND v.player.id = :playerId AND v.isCurrent = true")
-    Optional<ValuationEntity> findCurrentByUserAndPlayer(
-        @Param("userId") Long userId,
-        @Param("playerId") Long playerId
+    Optional<Valuation> findCurrentByUserAndPlayer(
+        Long userId,
+        Long playerId
     );
 
-    @Query("SELECT v FROM ValuationEntity v WHERE v.isCurrent = true")
-    List<ValuationEntity> findAllCurrent();
+    List<Valuation> findAllCurrent();
 
-    @Query("SELECT v FROM ValuationEntity v WHERE v.isCurrent = false")
-    List<ValuationEntity> findAllHistorical();
+    List<Valuation> findAllHistorical();
 
-    @Query("SELECT v FROM ValuationEntity v WHERE v.user.id = :userId AND v.player.id = :playerId ORDER BY v.ejecutadoEn DESC")
-    List<ValuationEntity> findAllByUserAndPlayer(
-        @Param("userId") Long userId,
-        @Param("playerId") Long playerId
+    List<Valuation> findAllByUserAndPlayer(
+        Long userId,
+        Long playerId
     );
 
-    @Query(value = """
-        SELECT * FROM valuaciones v\s
-        WHERE v.usuario_id = :userId AND v.jugador_id = :playerId\s
-        ORDER BY ABS(EXTRACT(EPOCH FROM (v.ejecutado_en - :date)))\s
-        LIMIT 1
-       \s""", nativeQuery = true)
-    Optional<ValuationEntity> findClosestByUserAndPlayerAndDate(
-        @Param("userId") Long userId,
-        @Param("playerId") Long playerId,
-        @Param("date") Instant date
+    Optional<Valuation> findClosestByUserAndPlayerAndDate(
+        Long userId,
+        Long playerId,
+        Instant date
     );
+
+    Valuation crear(Valuation valuation);
+
+    List<Valuation> findAll();
+
+    Valuation actualizar(Valuation valuation);
 }

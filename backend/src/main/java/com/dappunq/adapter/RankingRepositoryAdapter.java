@@ -52,15 +52,15 @@ public class RankingRepositoryAdapter implements RankingRepository {
             ),
             vigentes AS (
                 SELECT v.jugador_id,
-                       MAX(v.valor_unitario) FILTER (WHERE v.estrategia = 'ESTRATEGIA_A') AS valor_a,
-                       MAX(v.valor_unitario) FILTER (WHERE v.estrategia = 'ESTRATEGIA_B') AS valor_b
+                       MAX(v.valor_unitario) FILTER (WHERE v.tipo_estrategia = 'ESTRATEGIA_A') AS valor_a,
+                       MAX(v.valor_unitario) FILTER (WHERE v.tipo_estrategia = 'ESTRATEGIA_B') AS valor_b
                 FROM valuaciones v
                 JOIN configuraciones_estrategia c
                   ON c.usuario_id = v.usuario_id
-                 AND c.tipoestrategia = v.estrategia
+                 AND c.tipoestrategia = v.tipo_estrategia
                  AND c.estado = 'ACTUAL'
                 WHERE v.is_current = true
-                  AND v.estrategia IN ('ESTRATEGIA_A', 'ESTRATEGIA_B')
+                  AND v.tipo_estrategia IN ('ESTRATEGIA_A', 'ESTRATEGIA_B')
                 GROUP BY v.jugador_id
             ),
             bases AS (

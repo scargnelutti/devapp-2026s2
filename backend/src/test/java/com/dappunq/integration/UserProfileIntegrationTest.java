@@ -60,7 +60,7 @@ class UserProfileIntegrationTest {
     @Test
     void shouldReturnUserProfileWhenUserExists() throws Exception {
         User user = new User("perfilUsuario", "perfil@example.com", passwordEncoder.encode("secret"));
-        User saved = userRepository.save(user);
+        User saved = userRepository.crear(user);
         Long id = saved.getId();
 
         mockMvc.perform(get("/users/" + id))
@@ -71,7 +71,7 @@ class UserProfileIntegrationTest {
     @Test
     void shouldReturnCreditBalanceWhenUserExists() throws Exception {
         User user = new User("saldoUsuario", "saldo@example.com", passwordEncoder.encode("secret"));
-        User saved = userRepository.save(user);
+        User saved = userRepository.crear(user);
         Long id = saved.getId();
 
         mockMvc.perform(get("/users/" + id + "/saldo"))
@@ -91,7 +91,7 @@ class UserProfileIntegrationTest {
     void shouldReturnNormalizedNameThroughPersistenceBoundary() throws Exception {
         // Whitespace is trimmed by the domain model; verify the full stack preserves this
         User user = new User("  normalizado  ", "normalizado@example.com", passwordEncoder.encode("secret"));
-        User saved = userRepository.save(user);
+        User saved = userRepository.crear(user);
         Long id = saved.getId();
 
         mockMvc.perform(get("/users/" + id))

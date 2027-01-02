@@ -1,10 +1,7 @@
 package com.dappunq.integration;
 
 import com.dappunq.TestUtils;
-import com.dappunq.model.valuation.Holding;
-import com.dappunq.model.valuation.Metric;
-import com.dappunq.model.valuation.StrategyStatus;
-import com.dappunq.model.valuation.StrategyType;
+import com.dappunq.model.valuation.*;
 import com.dappunq.persistence.*;
 import com.dappunq.persistence.entities.*;
 import com.dappunq.service.AuthService;
@@ -67,8 +64,7 @@ class HoldingsValuationServiceTest {
     @BeforeEach
     void setUp() {
         testUtils.cleanDatabase();
-        // TODO: ver si hacer un cleanDatabase() especializado
-//        clean();
+
         user = userWithStrategy("holdings_owner");
         otherUser = userWithStrategy("other_owner");
         emptyUser = userWithStrategy("empty_owner");
@@ -79,9 +75,9 @@ class HoldingsValuationServiceTest {
                 "Forward", 10, 900, 5, 2, 1, 0, 1.5f, 85f, 3f, 1));
         secondPlayer = players.save(new PlayerEntity(2L, "Second Player", team, league, 27, 185, 80,
                 "Midfielder", 12, 1000, 3, 4, 0, 0, 2.0f, 90f, 2f, 2));
-        holdings.save(new HoldingEntity(user, firstPlayer, 10, new BigDecimal("2.50")));
-        holdings.save(new HoldingEntity(user, secondPlayer, 3, new BigDecimal("12.00")));
-        holdings.save(new HoldingEntity(otherUser, firstPlayer, 7, new BigDecimal("5.00")));
+        holdings.crear(new Holding(user.getId(), firstPlayer.getId(), 10, new BigDecimal("2.50"), 0));
+        holdings.crear(new Holding(user.getId(), secondPlayer.getId(), 3, new BigDecimal("12.00"), 0));
+        holdings.crear(new Holding(otherUser.getId(), firstPlayer.getId(), 7, new BigDecimal("5.00"), 0));
     }
 
     @Test
@@ -129,17 +125,9 @@ class HoldingsValuationServiceTest {
         weights.put(Metric.PASS_SUCCESS_PERCENTAGE, BigDecimal.valueOf(15));
         weights.put(Metric.AERIALS_WON, BigDecimal.valueOf(15));
         weights.put(Metric.TIMES_MAN_OF_THE_MATCH, BigDecimal.valueOf(15));
-        strategies.save(new StrategyConfigEntity(userWithStrategy, StrategyType.ESTRATEGIA_A, mapper.write(weights),
+        strategies.crear(new StrategyConfig(userWithStrategy.getId(), StrategyType.ESTRATEGIA_A, weights,
                 StrategyStatus.ACTUAL, Instant.now()));
         return userWithStrategy;
     }
 
-    private void clean() {
-        holdings.deleteAll();
-        strategies.deleteAll();
-        players.deleteAll();
-        teams.deleteAll();
-        leagues.deleteAll();
-        users.deleteAll();
-    }
 }

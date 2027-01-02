@@ -1,6 +1,7 @@
 package com.dappunq.integration;
 
 import com.dappunq.TestUtils;
+import com.dappunq.model.valuation.Holding;
 import com.dappunq.model.valuation.ValuationDomainException;
 import com.dappunq.persistence.*;
 import com.dappunq.persistence.entities.*;
@@ -57,7 +58,7 @@ class InitialHoldingsIntegrationTest {
     private LeagueRepository leagueRepository;
 
     @Autowired
-    private StrategyConfigRepository strategyConfigRepository;
+    private JpaStrategyConfigRepository jpaStrategyConfigRepository;
 
     @Autowired
     private ValuationRepository valuationRepository;
@@ -71,14 +72,6 @@ class InitialHoldingsIntegrationTest {
     @BeforeEach
     void setUp() {
         testUtils.cleanDatabase();
-        // TODO: cleanDatabase() especializado?
-        //        holdingRepository.deleteAll();
-//        valuationRepository.deleteAll();
-//        strategyConfigRepository.deleteAll();
-//        playerRepository.deleteAll();
-//        teamRepository.deleteAll();
-//        leagueRepository.deleteAll();
-//        userRepository.deleteAll();
 
         user = userRepository.save(new UserEntity("test_user_holding", "holdings@example.com", "pass"));
         TeamEntity team = teamRepository.save(new TeamEntity(1L, "Team Test"));
@@ -88,17 +81,17 @@ class InitialHoldingsIntegrationTest {
 
     @Test
     void unicidadUsuarioJugadorImpideDuplicados() {
-        holdingRepository.save(new HoldingEntity(user, player, 100));
+        holdingRepository.crear(new Holding(user.getId(), player.getId(), 100, null, 0));
 
-        HoldingEntity duplicateHolding = new HoldingEntity(user, player, 100);
-        assertThrows(DataIntegrityViolationException.class, () -> holdingRepository.saveAndFlush(duplicateHolding));
+        Holding duplicateHolding = new Holding(user.getId(), player.getId(), 100, null, 0);
+        assertThrows(DataIntegrityViolationException.class, () -> holdingRepository.crear(duplicateHolding));
     }
 
     @Test
     void formulaValorTotalMultiplicaTokensPorValorUnitarioConDosDecimales() {
-        HoldingEntity holding = new HoldingEntity(user, player, 100);
+        Holding holding = new Holding(user.getId(), player.getId(), 100, null, 0);
         holding.valuate(BigDecimal.valueOf(12.3456));
-        HoldingEntity saved = holdingRepository.saveAndFlush(holding);
+        Holding saved = holdingRepository.crear(holding);
 
         assertEquals(new BigDecimal("12.35"), saved.getValorUnitario());
         assertEquals(new BigDecimal("1235.00"), saved.getValorTotal());
@@ -106,7 +99,7 @@ class InitialHoldingsIntegrationTest {
 
     @Test
     void tokensNegativosLanzaExcepcionDeDominio() {
-        assertThrows(ValuationDomainException.class, () -> new HoldingEntity(user, player, -10));
+        assertThrows(ValuationDomainException.class, () -> new Holding(user.getId(), player.getId(), -10, null, 0));
     }
 
     @Test
@@ -114,13 +107,13 @@ class InitialHoldingsIntegrationTest {
         superuserInitializationService.initializeSuperuser();
 
         UserEntity superuser = userRepository.findByNombreIgnoreCase("superuser").orElseThrow();
-        assertEquals(1, strategyConfigRepository.findAllByUserId(superuser.getId()).size());
-        HoldingEntity holding = holdingRepository.findByUserIdAndPlayerId(superuser.getId(), player.getId())
+        assertEquals(1, jpaStrategyConfigRepository.findAll().size());
+        Holding holding = holdingRepository.findByUserIdAndPlayerId(superuser.getId(), player.getId())
                 .orElseThrow();
         assertEquals(100, holding.getTokens());
         assertEquals(2, holding.getValorUnitario().scale());
         assertEquals(1, valuationRepository.findAll().stream()
-                .filter(history -> history.getUser().getId().equals(superuser.getId()))
+                .filter(v -> v.getUsuarioId().equals(superuser.getId()))
                 .count());
     }
 }

@@ -3,9 +3,7 @@ package com.dappunq.integration;
 import com.dappunq.TestUtils;
 import com.dappunq.adapter.RankingRepositoryAdapter;
 import com.dappunq.model.ranking.RankingFiltros;
-import com.dappunq.model.valuation.ExecutionType;
-import com.dappunq.model.valuation.StrategyStatus;
-import com.dappunq.model.valuation.StrategyType;
+import com.dappunq.model.valuation.*;
 import com.dappunq.persistence.*;
 import com.dappunq.persistence.entities.*;
 import org.junit.jupiter.api.BeforeEach;
@@ -21,6 +19,8 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.EnumMap;
+import java.util.Map;
 
 import static com.dappunq.config.TestcontainersConfig.POSTGRES_IMAGE;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -70,17 +70,20 @@ class RankingRepositoryAdapterIntegrationTest {
             .orElseGet(() -> players.save(new PlayerEntity(700L, "Jugador Ranking", equipo, liga, 25, 180,
                 75, "Forward", 10, 800, 5, 2, 1, 0, 2f, 80f, 3f, 1)));
 
-        holdings.save(new HoldingEntity(superusuario, jugador, 10, BigDecimal.valueOf(8.50)));
-        holdings.save(new HoldingEntity(inversor, jugador, 25));
+        holdings.crear(new Holding(superusuario.getId(), jugador.getId(), 10, BigDecimal.valueOf(8.50), 0));
+        holdings.crear(new Holding(inversor.getId(), jugador.getId(), 25, null, 0));
 
-        configurations.save(new StrategyConfigEntity(inversor, StrategyType.ESTRATEGIA_A,
-            "{}", StrategyStatus.ACTUAL, Instant.now()));
-        configurations.save(new StrategyConfigEntity(inversorB, StrategyType.ESTRATEGIA_B,
-            "{}", StrategyStatus.ACTUAL, Instant.now()));
-        valuations.save(new ValuationEntity(inversor, jugador, BigDecimal.valueOf(12.50),
-            StrategyType.ESTRATEGIA_A, ExecutionType.MANUAL));
-        valuations.save(new ValuationEntity(inversorB, jugador, BigDecimal.valueOf(11.00),
-            StrategyType.ESTRATEGIA_B, ExecutionType.MANUAL));
+
+        Map<Metric, BigDecimal> weightsA = createWeightsA();
+        Map<Metric, BigDecimal> weightsB = createWeightsB();
+        configurations.crear(new StrategyConfig(inversor.getId(), StrategyType.ESTRATEGIA_A,
+            weightsA, StrategyStatus.ACTUAL, Instant.now()));
+        configurations.crear(new StrategyConfig(inversorB.getId(), StrategyType.ESTRATEGIA_B,
+            weightsB, StrategyStatus.ACTUAL, Instant.now()));
+        valuations.crear(new Valuation(inversor.getId(), jugador.getId(), BigDecimal.valueOf(12.50),
+            StrategyType.ESTRATEGIA_A, Instant.now(), ExecutionType.MANUAL, false));
+        valuations.crear(new Valuation(inversorB.getId(), jugador.getId(), BigDecimal.valueOf(11.00),
+            StrategyType.ESTRATEGIA_B, Instant.now(), ExecutionType.MANUAL, false));
 
         var adapter = new RankingRepositoryAdapter(jdbcClient);
         var pagina = adapter.buscar(new RankingFiltros("Premier League", "Arsenal", "Forward", 1, 20));
@@ -93,5 +96,24 @@ class RankingRepositoryAdapterIntegrationTest {
         var vacia = adapter.buscar(new RankingFiltros("No Existe", null, null, 1, 20));
         assertEquals(0, vacia.total());
         assertEquals(0, vacia.items().size());
+    }
+
+    private Map<Metric, BigDecimal> createWeightsA() {
+        Map<Metric, BigDecimal> weightsA = new EnumMap<>(Metric.class);
+        weightsA.put(Metric.GOALS, BigDecimal.valueOf(30));
+        weightsA.put(Metric.ASSISTS, BigDecimal.valueOf(25));
+        weightsA.put(Metric.PASS_SUCCESS_PERCENTAGE, BigDecimal.valueOf(15));
+        weightsA.put(Metric.AERIALS_WON, BigDecimal.valueOf(15));
+        weightsA.put(Metric.TIMES_MAN_OF_THE_MATCH, BigDecimal.valueOf(15));
+        return weightsA;
+    }
+
+    private Map<Metric, BigDecimal> createWeightsB() {
+        Map<Metric, BigDecimal> weightsB = new EnumMap<>(Metric.class);
+        weightsB.put(Metric.PASS_SUCCESS_PERCENTAGE, BigDecimal.valueOf(35));
+        weightsB.put(Metric.AERIALS_WON, BigDecimal.valueOf(20));
+        weightsB.put(Metric.MINUTES_PLAYED, BigDecimal.valueOf(20));
+        weightsB.put(Metric.APPEARANCES, BigDecimal.valueOf(20));
+        return weightsB;
     }
 }

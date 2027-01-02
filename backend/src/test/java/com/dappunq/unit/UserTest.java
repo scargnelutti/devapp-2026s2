@@ -2,6 +2,7 @@ package com.dappunq.unit;
 
 import com.dappunq.exception.InvalidUserDataException;
 import com.dappunq.model.User;
+import com.dappunq.model.order.SaldoCreditos;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -11,6 +12,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.security.core.userdetails.UserDetails;
 
 import java.lang.reflect.Field;
+import java.math.BigDecimal;
 import java.util.Arrays;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -25,7 +27,8 @@ class UserTest {
         @Test
         @DisplayName("Should create user with id, normalized name, and password hash")
         void shouldCreateUserWithIdAndNormalizedName() {
-            User user = new User(1L, "  usuario1  ", "usuario1@example.com", "hash123");
+            User user = new User(1L, "  usuario1  ", "usuario1@example.com", "hash123",
+                new SaldoCreditos(new BigDecimal("100.00"), new BigDecimal("0.00")));
 
             assertThat(user.getId()).isEqualTo(1L);
             assertThat(user.getNombre()).isEqualTo("usuario1");
@@ -56,7 +59,8 @@ class UserTest {
         @Test
         @DisplayName("Should allow setting id to null")
         void shouldAllowSettingIdToNull() {
-            User user = new User(5L, "usuario", "usuario@example.com", "hash");
+            User user = new User(5L, "usuario", "usuario@example.com", "hash",
+                new SaldoCreditos(new BigDecimal("100.00"), new BigDecimal("0.00")));
             user.setId(null);
 
             assertThat(user.getId()).isNull();
@@ -104,7 +108,8 @@ class UserTest {
                     .isInstanceOf(InvalidUserDataException.class)
                     .hasMessage("El nombre es obligatorio");
 
-            assertThatThrownBy(() -> new User(1L, invalidNombre, "usuario@example.com", "validHash"))
+            assertThatThrownBy(() -> new User(1L, invalidNombre, "usuario@example.com",
+                "validHash", new SaldoCreditos(new BigDecimal("100.00"), new BigDecimal("0.00"))))
                     .isInstanceOf(InvalidUserDataException.class)
                     .hasMessage("El nombre es obligatorio");
         }
@@ -130,7 +135,8 @@ class UserTest {
                     .isInstanceOf(InvalidUserDataException.class)
                     .hasMessage("La contraseña es obligatoria");
 
-            assertThatThrownBy(() -> new User(1L, "usuarioValido", "valido@example.com", invalidPasswordHash))
+            assertThatThrownBy(() -> new User(1L, "usuarioValido", "valido@example.com",
+                invalidPasswordHash, new SaldoCreditos(new BigDecimal("100.00"), new BigDecimal("0.00"))))
                     .isInstanceOf(InvalidUserDataException.class)
                     .hasMessage("La contraseña es obligatoria");
         }
@@ -150,11 +156,13 @@ class UserTest {
         @Test
         @DisplayName("Should reject non-positive id in constructor")
         void shouldRejectNonPositiveIdInConstructor() {
-            assertThatThrownBy(() -> new User(0L, "usuario", "usuario@example.com", "hash"))
+            assertThatThrownBy(() -> new User(0L, "usuario", "usuario@example.com", "hash",
+                new SaldoCreditos(new BigDecimal("100.00"), new BigDecimal("0.00"))))
                     .isInstanceOf(InvalidUserDataException.class)
                     .hasMessage("El identificador del usuario debe ser positivo");
 
-            assertThatThrownBy(() -> new User(-1L, "usuario", "usuario@example.com", "hash"))
+            assertThatThrownBy(() -> new User(-1L, "usuario", "usuario@example.com", "hash",
+                new SaldoCreditos(new BigDecimal("100.00"), new BigDecimal("0.00"))))
                     .isInstanceOf(InvalidUserDataException.class)
                     .hasMessage("El identificador del usuario debe ser positivo");
         }
@@ -217,8 +225,10 @@ class UserTest {
         @Test
         @DisplayName("Users with same id and nombre should be equal")
         void usersWithSameIdAndNombreShouldBeEqual() {
-            User user1 = new User(1L, "usuario", "usuario@example.com", "hash1");
-            User user2 = new User(1L, "usuario", "usuario@example.com", "hash2");
+            User user1 = new User(1L, "usuario", "usuario@example.com", "hash1",
+                new SaldoCreditos(new BigDecimal("100.00"), new BigDecimal("0.00")));
+            User user2 = new User(1L, "usuario", "usuario@example.com", "hash2",
+                new SaldoCreditos(new BigDecimal("100.00"), new BigDecimal("0.00")));
 
             assertThat(user1).isEqualTo(user2);
             assertThat(user1.hashCode()).hasSameHashCodeAs(user2.hashCode());
@@ -227,9 +237,12 @@ class UserTest {
         @Test
         @DisplayName("Users with different id or nombre should not be equal")
         void usersWithDifferentIdOrNombreShouldNotBeEqual() {
-            User user1 = new User(1L, "usuario1", "usuario1@example.com", "hash");
-            User user2 = new User(2L, "usuario1", "usuario1@example.com", "hash");
-            User user3 = new User(1L, "usuario2", "usuario2@example.com", "hash");
+            User user1 = new User(1L, "usuario1", "usuario1@example.com", "hash",
+                new SaldoCreditos(new BigDecimal("100.00"), new BigDecimal("0.00")));
+            User user2 = new User(2L, "usuario1", "usuario1@example.com", "hash",
+                new SaldoCreditos(new BigDecimal("100.00"), new BigDecimal("0.00")));
+            User user3 = new User(1L, "usuario2", "usuario2@example.com", "hash",
+                new SaldoCreditos(new BigDecimal("100.00"), new BigDecimal("0.00")));
 
             assertThat(user1).isNotEqualTo(user2).isNotEqualTo(user3);
         }

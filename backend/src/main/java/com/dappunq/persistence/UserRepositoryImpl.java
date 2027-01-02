@@ -1,5 +1,6 @@
 package com.dappunq.persistence;
 
+import com.dappunq.exception.UserNotFoundException;
 import com.dappunq.model.EmailNormalizer;
 import com.dappunq.model.User;
 import com.dappunq.model.order.SaldoCreditos;
@@ -19,30 +20,24 @@ public class UserRepositoryImpl implements UserRepository {
     }
 
     @Override
-    public User save(User user) {
+    public User crear(User user) {
         if (user == null) {
             throw new IllegalArgumentException("El usuario no puede ser nulo");
         }
-        UserEntity entity;
-        if (user.getId() != null) {
-            Optional<UserEntity> existingOpt = jpaUserEntityRepository.findById(user.getId());
-            if (existingOpt.isPresent()) {
-                entity = existingOpt.get();
-                entity.setNombre(user.getNombre());
-                entity.setEmail(user.getEmail());
-                entity.setPasswordHash(user.getPasswordHash());
-            } else {
-                entity = userMapper.toEntity(user);
-            }
-        } else {
-            entity = userMapper.toEntity(user);
+        return userMapper.toDomain(jpaUserEntityRepository.save(userMapper.toEntity(user)));
+    }
+
+    @Override
+    public void actualizar(User usuario) {
+        if (usuario == null) {
+            throw new IllegalArgumentException("El usuario no puede ser nulo");
         }
-        UserEntity savedEntity = jpaUserEntityRepository.save(entity);
-        User savedUser = userMapper.toDomain(savedEntity);
-        if (user.getId() == null && savedUser != null && savedUser.getId() != null) {
-            user.setId(savedUser.getId());
+        if (usuario.getId() == null) {
+            throw new IllegalArgumentException("El ID del usuario no puede ser nulo");
         }
-        return savedUser;
+        UserEntity existingEntity = jpaUserEntityRepository.findById(usuario.getId())
+                .orElseThrow(UserNotFoundException::new);
+        jpaUserEntityRepository.save(userMapper.actualizarDesdeModelo(existingEntity, usuario));
     }
 
     @Override
@@ -83,4 +78,10 @@ public class UserRepositoryImpl implements UserRepository {
     public long countRegisteredUsers() {
         return jpaUserEntityRepository.count();
     }
+
+    @Override
+    public Optional<User> findByIdForUpdate(Long id) {
+        return jpaUserEntityRepository.findByIdForUpdate(id).map(userMapper::toDomain);
+    }
+
 }

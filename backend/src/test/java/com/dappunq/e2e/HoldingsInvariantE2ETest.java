@@ -2,10 +2,8 @@ package com.dappunq.e2e;
 
 import com.dappunq.TestUtils;
 import com.dappunq.model.User;
-import com.dappunq.model.valuation.ExecutionType;
-import com.dappunq.model.valuation.Metric;
-import com.dappunq.model.valuation.StrategyStatus;
-import com.dappunq.model.valuation.StrategyType;
+import com.dappunq.model.order.SaldoCreditos;
+import com.dappunq.model.valuation.*;
 import com.dappunq.persistence.*;
 import com.dappunq.persistence.entities.*;
 import com.dappunq.security.JwtService;
@@ -46,12 +44,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @Testcontainers
 class HoldingsInvariantE2ETest {
+
     @Autowired
     private TestUtils testUtils;
 
-
     @Container
-
     static PostgreSQLContainer postgres = new PostgreSQLContainer(POSTGRES_IMAGE);
 
     @DynamicPropertySource
@@ -111,24 +108,18 @@ class HoldingsInvariantE2ETest {
         testUtils.cleanDatabase();
         mockMvc = MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
 
-        // TODO: ver si hacer un cleanDatabase() especializado
-//        valuationRepository.deleteAll();
-//        holdingRepository.deleteAll();
-//        strategyConfigRepository.deleteAll();
-//        playerRepository.deleteAll();
-//        teamRepository.deleteAll();
-//        leagueRepository.deleteAll();
-//        userRepository.deleteAll();
-
         doNothing().when(scrapingService).scrape(anyInt());
 
         user = userRepository.save(new UserEntity("invariant_user", "invariant@example.com", passwordEncoder.encode("secret")));
-        token = "Bearer " + jwtService.generateToken(new UserPrincipal(new User(user.getId(), user.getNombre(), user.getEmail(), user.getPasswordHash())));
+        token = "Bearer " + jwtService.generateToken(new UserPrincipal(new User(user.getId(), user.getNombre(),
+            user.getEmail(), user.getPasswordHash(), new SaldoCreditos(new BigDecimal("100.00"), new BigDecimal("0.00")))));
         apiKey = apiKeyService.rotateScrapingApiKey();
 
         TeamEntity team = teamRepository.save(new TeamEntity(1L, "Team Test"));
         LeagueEntity league = leagueRepository.save(new LeagueEntity(1L, "League Test", "Region Test"));
-        PlayerEntity player = playerRepository.save(new PlayerEntity(1L, "Player Test", team, league, 24, 180, 75, "Defender", 10, 900, 2, 1, 0, 0, 1.5f, 85f, 3f, 1));
+        PlayerEntity player = playerRepository.save(new PlayerEntity(1L, "Player Test", team, league,
+            24, 180, 75, "Defender", 10, 900, 2, 1, 0,
+            0, 1.5f, 85f, 3f, 1));
 
         Map<Metric, BigDecimal> weightsA = new EnumMap<>(Metric.class);
         weightsA.put(Metric.GOALS, BigDecimal.valueOf(30));
@@ -137,9 +128,11 @@ class HoldingsInvariantE2ETest {
         weightsA.put(Metric.AERIALS_WON, BigDecimal.valueOf(15));
         weightsA.put(Metric.TIMES_MAN_OF_THE_MATCH, BigDecimal.valueOf(15));
 
-        strategyConfigRepository.save(new StrategyConfigEntity(user, StrategyType.ESTRATEGIA_A, mapper.write(weightsA), StrategyStatus.ACTUAL, Instant.now()));
-        holdingRepository.save(new HoldingEntity(user, player, 100));
-        valuationRepository.save(new ValuationEntity(user, player, BigDecimal.ONE, StrategyType.ESTRATEGIA_A, ExecutionType.DOMINICAL));
+        strategyConfigRepository.crear(new StrategyConfig(user.getId(), StrategyType.ESTRATEGIA_A,
+            weightsA, StrategyStatus.ACTUAL, Instant.now()));
+        holdingRepository.crear(new Holding(user.getId(), player.getId(), 100, null, 0));
+        valuationRepository.crear(new Valuation(user.getId(), player.getId(), BigDecimal.ONE,
+            StrategyType.ESTRATEGIA_A, Instant.now(), ExecutionType.DOMINICAL, true));
     }
 
     @Test

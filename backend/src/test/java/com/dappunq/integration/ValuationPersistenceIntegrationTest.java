@@ -1,6 +1,7 @@
 package com.dappunq.integration;
 
 import com.dappunq.TestUtils;
+import com.dappunq.model.valuation.Holding;
 import com.dappunq.persistence.*;
 import com.dappunq.persistence.entities.*;
 import org.junit.jupiter.api.BeforeEach;
@@ -51,14 +52,14 @@ class ValuationPersistenceIntegrationTest {
         LeagueEntity league = leagueRepository.save(new LeagueEntity(1L, "League", "Region"));
         PlayerEntity player = playerRepository.save(new PlayerEntity(1L, "Player", team, league, 1, 180,
                 75, "Forward", 1, 100, 1, 1, 0, 0, 0f, 50f, 1f, 0));
-        HoldingEntity holding = holdingRepository.save(new HoldingEntity(user, player, 100));
+        Holding holding = holdingRepository.crear(new Holding(user.getId(), player.getId(), 100, null, 0));
 
         holding.valuate(BigDecimal.valueOf(1.25));
-        holdingRepository.saveAndFlush(holding);
+        holdingRepository.actualizar(holding);
         holding.valuate(holding.getValorUnitario().add(BigDecimal.valueOf(2)));
-        holdingRepository.saveAndFlush(holding);
+        holdingRepository.actualizar(holding);
 
-        HoldingEntity persisted = holdingRepository.findById(holding.getId()).orElseThrow();
+        Holding persisted = holdingRepository.findById(holding.getId()).orElseThrow();
         assertEquals(BigDecimal.valueOf(3.25).setScale(2), persisted.getValorUnitario());
         assertEquals(BigDecimal.valueOf(325.00).setScale(2), persisted.getValorTotal());
     }

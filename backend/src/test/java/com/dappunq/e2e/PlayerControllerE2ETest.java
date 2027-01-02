@@ -263,9 +263,9 @@ class PlayerControllerE2ETest {
             .setControllerAdvice(new com.dappunq.exception.GlobalExceptionHandler())
             .build();
         var firstValuation = new Valuation(17L, 42L, new BigDecimal("10.50"),
-                StrategyType.ESTRATEGIA_A, Instant.parse("2025-01-01T10:00:00Z"), ExecutionType.MANUAL);
+                StrategyType.ESTRATEGIA_A, Instant.parse("2025-01-01T10:00:00Z"), ExecutionType.MANUAL, true);
         var secondValuation = new Valuation(17L, 42L, new BigDecimal("12.75"),
-                StrategyType.ESTRATEGIA_B, Instant.parse("2025-01-08T10:00:00Z"), ExecutionType.DOMINICAL);
+                StrategyType.ESTRATEGIA_B, Instant.parse("2025-01-08T10:00:00Z"), ExecutionType.DOMINICAL, true);
         when(valuationService.getAllValuationsForPlayer(17L, 42L))
                 .thenReturn(List.of(firstValuation, secondValuation));
         when(mapper.toResponse(firstValuation)).thenReturn(new ValuationResponse(
@@ -322,7 +322,7 @@ class PlayerControllerE2ETest {
             .build();
         var requestedDate = Instant.parse("2025-01-04T10:00:00Z");
         var valuation = new Valuation(17L, 42L, new BigDecimal("11.25"),
-                StrategyType.ESTRATEGIA_A, Instant.parse("2025-01-03T10:00:00Z"), ExecutionType.MANUAL);
+                StrategyType.ESTRATEGIA_A, Instant.parse("2025-01-03T10:00:00Z"), ExecutionType.MANUAL, true);
         when(valuationService.getClosestValuation(17L, 42L, requestedDate)).thenReturn(valuation);
         when(mapper.toResponse(valuation)).thenReturn(new ValuationResponse(
                 17L, 42L, new BigDecimal("11.25"), StrategyType.ESTRATEGIA_A,
@@ -352,7 +352,7 @@ class PlayerControllerE2ETest {
             .setControllerAdvice(new com.dappunq.exception.GlobalExceptionHandler())
             .build();
         var valuation = new Valuation(17L, 42L, new BigDecimal("25.00"),
-                StrategyType.ESTRATEGIA_B, Instant.parse("2025-01-08T10:00:00Z"), ExecutionType.DOMINICAL);
+                StrategyType.ESTRATEGIA_B, Instant.parse("2025-01-08T10:00:00Z"), ExecutionType.DOMINICAL, true);
         when(valuationService.getCurrentValuation(17L, 42L)).thenReturn(valuation);
         when(mapper.toResponse(valuation)).thenReturn(new ValuationResponse(
                 17L, 42L, new BigDecimal("25.00"), StrategyType.ESTRATEGIA_B,

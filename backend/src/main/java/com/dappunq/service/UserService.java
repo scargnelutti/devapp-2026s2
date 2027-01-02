@@ -6,6 +6,7 @@ import com.dappunq.model.User;
 import com.dappunq.model.order.SaldoCreditos;
 import com.dappunq.persistence.UserRepository;
 import com.dappunq.security.UserPrincipal;
+import org.jspecify.annotations.NonNull;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;

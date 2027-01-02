@@ -1,5 +1,8 @@
 package com.dappunq.service;
 
+import com.dappunq.model.User;
+import com.dappunq.model.order.SaldoCreditos;
+import com.dappunq.model.valuation.Holding;
 import com.dappunq.persistence.HoldingRepository;
 import com.dappunq.persistence.PlayerRepository;
 import com.dappunq.persistence.entities.*;
@@ -20,7 +23,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
-@MockitoSettings(strictness = Strictness.LENIENT)
+@MockitoSettings(strictness = Strictness.LENIENT) // TODO: sacar este LENIENT y ver qué pasa si pongo STRICT_STUBS
 class InitialHoldingsServiceTest {
 
     @Mock
@@ -33,14 +36,14 @@ class InitialHoldingsServiceTest {
     private PlayerRepository playerRepository;
 
     private InitialHoldingsService initialHoldingsService;
-    private UserEntity superuser;
+    private User superuser;
     private PlayerEntity player1;
     private PlayerEntity player2;
 
     @BeforeEach
     void setUp() {
         initialHoldingsService = new InitialHoldingsService(holdingRepository, playerRepository);
-        superuser = new UserEntity(999L, "superuser", "superuser@example.com", "hash999", null);
+        superuser = new User(999L, "superuser", "superuser@example.com", "hash999", mock(SaldoCreditos.class));
 
         TeamEntity team = new TeamEntity(1L, "Team A");
         LeagueEntity league = new LeagueEntity(1L, "League A", "Region A");
@@ -54,43 +57,43 @@ class InitialHoldingsServiceTest {
     void inicializacionCrea100TokensBajoSuperusuario() {
         when(superuserService.getOrCreateSuperuser()).thenReturn(superuser);
         when(holdingRepository.findByUserIdAndPlayerId(999L, 1L)).thenReturn(Optional.empty());
-        when(holdingRepository.save(any(HoldingEntity.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(holdingRepository.crear(any(Holding.class))).thenAnswer(inv -> inv.getArgument(0));
 
-        HoldingEntity result = initialHoldingsService.initializeHoldingForPlayer(player1, superuser);
+        Holding result = initialHoldingsService.initializeHoldingForPlayer(player1, superuser);
 
         assertNotNull(result);
-        assertEquals(999L, result.getUser().getId());
-        assertEquals(1L, result.getPlayer().getId());
+        assertEquals(999L, result.getUsuarioId());
+        assertEquals(1L, result.getJugadorId());
         assertEquals(100, result.getTokens());
-        verify(holdingRepository).save(any(HoldingEntity.class));
+        verify(holdingRepository).crear(any(Holding.class));
     }
 
     @Test
     void inicializacionEsIdempotenteYNoDuplicaTenenciasExistentes() {
-        HoldingEntity existingHolding = new HoldingEntity(superuser, player1, 100);
+        Holding existingHolding = new Holding(superuser.getId(), player1.getId(), 100, null, 0);
         when(superuserService.getOrCreateSuperuser()).thenReturn(superuser);
         when(holdingRepository.findByUserIdAndPlayerId(999L, 1L)).thenReturn(Optional.of(existingHolding));
 
-        HoldingEntity result = initialHoldingsService.initializeHoldingForPlayer(player1, superuser);
+        Holding result = initialHoldingsService.initializeHoldingForPlayer(player1, superuser);
 
         assertEquals(100, result.getTokens());
-        verify(holdingRepository, never()).save(any(HoldingEntity.class));
+        verify(holdingRepository, never()).crear(any(Holding.class));
     }
 
     @Test
     void inicializacionParaTodosLosJugadoresRegistra100TokensPorJugador() {
-        HoldingEntity holding1 = new HoldingEntity(superuser, player1, 100);
-        HoldingEntity holding2 = new HoldingEntity(superuser, player2, 100);
+        Holding holding1 = new Holding(superuser.getId(), player1.getId(), 100, null, 0);
+        Holding holding2 = new Holding(superuser.getId(), player2.getId(), 100, null, 0);
         when(superuserService.getOrCreateSuperuser()).thenReturn(superuser);
         when(playerRepository.findAll()).thenReturn(List.of(player1, player2));
         when(holdingRepository.existsByPlayerId(1L)).thenReturn(false);
         when(holdingRepository.existsByPlayerId(2L)).thenReturn(false);
         when(holdingRepository.findByUserIdAndPlayerId(999L, 2L)).thenReturn(Optional.empty());
         when(holdingRepository.findAll()).thenReturn(List.of(holding1, holding2));
-        when(holdingRepository.save(any(HoldingEntity.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(holdingRepository.crear(any(Holding.class))).thenAnswer(inv -> inv.getArgument(0));
 
         initialHoldingsService.initializeHoldingsForAllPlayers(superuser);
-        List<HoldingEntity> results = holdingRepository.findAll();
+        List<Holding> results = holdingRepository.findAll();
 
         assertEquals(2, results.size());
         assertEquals(100, results.get(0).getTokens());
