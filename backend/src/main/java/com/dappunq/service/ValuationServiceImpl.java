@@ -5,7 +5,8 @@ import com.dappunq.exception.UserNotFoundException;
 import com.dappunq.model.User;
 import com.dappunq.model.valuation.*;
 import com.dappunq.persistence.*;
-import com.dappunq.persistence.entities.*;
+import com.dappunq.persistence.entities.MetricNormalizationEntity;
+import com.dappunq.persistence.entities.PlayerEntity;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;

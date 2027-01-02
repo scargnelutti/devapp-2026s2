@@ -1,10 +1,11 @@
 package com.dappunq.persistence;
 
-import com.dappunq.model.valuation.*;
-import com.dappunq.persistence.entities.HoldingEntity;
+import com.dappunq.model.valuation.Metric;
+import com.dappunq.model.valuation.NormalizationRange;
+import com.dappunq.model.valuation.PlayerSnapshot;
+import com.dappunq.model.valuation.ValuationDomainException;
 import com.dappunq.persistence.entities.MetricNormalizationEntity;
 import com.dappunq.persistence.entities.PlayerEntity;
-import com.dappunq.persistence.entities.ValuationEntity;
 import org.springframework.stereotype.Component;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
@@ -57,31 +58,4 @@ public class ValuationPersistenceMapper {
         return new NormalizationRange(entity.getMetric(), entity.getMinimumValue(), entity.getMaximumValue());
     }
 
-    public Holding toModel(HoldingEntity entity) {
-        if (entity == null) {
-            return null;
-        }
-        return new Holding(
-                entity.getId(),
-                entity.getUser().getId(),
-                entity.getPlayer().getId(),
-                entity.getTokens(),
-                entity.getValorUnitario(),
-            0);
-    }
-
-    public Valuation toModel(ValuationEntity entity) {
-        if (entity == null) {
-            return null;
-        }
-        return new Valuation(
-            entity.getUser().getId(),
-            entity.getPlayer().getId(),
-            entity.getValorUnitario(),
-            entity.getTipoEstrategia(),
-            entity.getEjecutadoEn(),
-            entity.getTipoEjecucion(),
-            entity.getIsCurrent()
-        );
-    }
 }

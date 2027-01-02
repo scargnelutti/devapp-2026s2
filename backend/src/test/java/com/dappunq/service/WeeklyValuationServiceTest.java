@@ -2,7 +2,10 @@ package com.dappunq.service;
 
 import com.dappunq.model.valuation.*;
 import com.dappunq.persistence.*;
-import com.dappunq.persistence.entities.*;
+import com.dappunq.persistence.entities.LeagueEntity;
+import com.dappunq.persistence.entities.PlayerEntity;
+import com.dappunq.persistence.entities.TeamEntity;
+import com.dappunq.persistence.entities.UserEntity;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -40,9 +43,6 @@ class WeeklyValuationServiceTest {
 
     @Mock
     private NormalizationRangeRepository normalizationRangeRepository;
-
-    @Mock
-    private UserRepository userRepository;
 
     private final ValuationPersistenceMapper mapper = new ValuationPersistenceMapper();
     private WeeklyValuationService service;

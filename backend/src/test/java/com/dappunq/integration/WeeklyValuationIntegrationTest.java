@@ -3,7 +3,10 @@ package com.dappunq.integration;
 import com.dappunq.TestUtils;
 import com.dappunq.model.valuation.*;
 import com.dappunq.persistence.*;
-import com.dappunq.persistence.entities.*;
+import com.dappunq.persistence.entities.LeagueEntity;
+import com.dappunq.persistence.entities.PlayerEntity;
+import com.dappunq.persistence.entities.TeamEntity;
+import com.dappunq.persistence.entities.UserEntity;
 import com.dappunq.service.ScrapingService;
 import com.dappunq.service.WeeklyValuationService;
 import org.junit.jupiter.api.BeforeEach;
@@ -73,9 +76,6 @@ class WeeklyValuationIntegrationTest {
 
     @Autowired
     private ValuationRepository valuationRepository;
-
-    @Autowired
-    private ValuationPersistenceMapper mapper;
 
     private UserEntity user1;
     private UserEntity user2;

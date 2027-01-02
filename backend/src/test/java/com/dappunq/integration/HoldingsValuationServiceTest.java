@@ -3,7 +3,10 @@ package com.dappunq.integration;
 import com.dappunq.TestUtils;
 import com.dappunq.model.valuation.*;
 import com.dappunq.persistence.*;
-import com.dappunq.persistence.entities.*;
+import com.dappunq.persistence.entities.LeagueEntity;
+import com.dappunq.persistence.entities.PlayerEntity;
+import com.dappunq.persistence.entities.TeamEntity;
+import com.dappunq.persistence.entities.UserEntity;
 import com.dappunq.service.AuthService;
 import com.dappunq.service.HoldingsValuationService;
 import org.junit.jupiter.api.BeforeEach;
@@ -45,7 +48,6 @@ class HoldingsValuationServiceTest {
     @Autowired private PlayerRepository players;
     @Autowired private TeamRepository teams;
     @Autowired private LeagueRepository leagues;
-    @Autowired private ValuationPersistenceMapper mapper;
 
     private UserEntity user;
     private UserEntity otherUser;

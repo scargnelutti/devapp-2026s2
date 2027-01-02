@@ -5,7 +5,10 @@ import com.dappunq.model.User;
 import com.dappunq.model.order.SaldoCreditos;
 import com.dappunq.model.valuation.*;
 import com.dappunq.persistence.*;
-import com.dappunq.persistence.entities.*;
+import com.dappunq.persistence.entities.LeagueEntity;
+import com.dappunq.persistence.entities.PlayerEntity;
+import com.dappunq.persistence.entities.TeamEntity;
+import com.dappunq.persistence.entities.UserEntity;
 import com.dappunq.persistence.order.JpaOrdenEntityRepository;
 import com.dappunq.security.JwtService;
 import com.dappunq.security.UserPrincipal;
@@ -67,7 +70,6 @@ class OrderManagementControllerE2ETest {
     @Autowired private LeagueRepository leagues;
     @Autowired private HoldingRepository holdings;
     @Autowired private JpaOrdenEntityRepository orders;
-    @Autowired private ValuationPersistenceMapper mapper;
     @Autowired private JwtService jwtService;
 
     private MockMvc mockMvc;

@@ -9,7 +9,8 @@ import com.dappunq.model.order.exception.CodigoErrorOrden;
 import com.dappunq.model.order.exception.OrdenException;
 import com.dappunq.model.valuation.*;
 import com.dappunq.persistence.*;
-import com.dappunq.persistence.entities.*;
+import com.dappunq.persistence.entities.MetricNormalizationEntity;
+import com.dappunq.persistence.entities.PlayerEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

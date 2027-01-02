@@ -5,7 +5,10 @@ import com.dappunq.exception.PlayerNotFoundException;
 import com.dappunq.exception.UserNotFoundException;
 import com.dappunq.model.valuation.*;
 import com.dappunq.persistence.*;
-import com.dappunq.persistence.entities.*;
+import com.dappunq.persistence.entities.LeagueEntity;
+import com.dappunq.persistence.entities.PlayerEntity;
+import com.dappunq.persistence.entities.TeamEntity;
+import com.dappunq.persistence.entities.UserEntity;
 import com.dappunq.service.ValuationService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -69,9 +72,6 @@ class ValuationServiceIntegrationTest {
 
     @Autowired
     private NormalizationRangeRepository normalizationRangeRepository;
-
-    @Autowired
-    private ValuationPersistenceMapper mapper;
 
     @Autowired
     private JdbcClient jdbcClient;

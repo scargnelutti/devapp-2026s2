@@ -9,7 +9,10 @@ import com.dappunq.model.order.TipoOperacionOrden;
 import com.dappunq.model.order.exception.OrdenException;
 import com.dappunq.model.valuation.*;
 import com.dappunq.persistence.*;
-import com.dappunq.persistence.entities.*;
+import com.dappunq.persistence.entities.LeagueEntity;
+import com.dappunq.persistence.entities.PlayerEntity;
+import com.dappunq.persistence.entities.TeamEntity;
+import com.dappunq.persistence.entities.UserEntity;
 import com.dappunq.persistence.order.JpaOrdenEntityRepository;
 import com.dappunq.persistence.order.OrdenEntity;
 import com.dappunq.service.AuthService;
@@ -75,7 +78,6 @@ class OrderMarketIntegrationTest {
     @Autowired private LeagueRepository leagues;
     @Autowired private HoldingRepository holdings;
     @Autowired private JpaOrdenEntityRepository orders;
-    @Autowired private ValuationPersistenceMapper valuationMapper;
 
     @Autowired private InvitacionService invitacionService;
     @Autowired private AuthService authService;
