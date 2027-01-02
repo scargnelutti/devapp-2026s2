@@ -2,6 +2,7 @@ package com.dappunq.service;
 
 import com.dappunq.exception.PlayerNotFoundException;
 import com.dappunq.exception.UserNotFoundException;
+import com.dappunq.model.User;
 import com.dappunq.model.valuation.*;
 import com.dappunq.persistence.*;
 import com.dappunq.persistence.entities.*;
@@ -22,13 +23,13 @@ public class ValuationServiceImpl implements ValuationService {
     private final PlayerRepository playerRepository;
     private final ValuationPersistenceMapper mapper;
     private final StrategyConfigRepository strategyRepository;
-    private final JpaUserEntityRepository userRepository;
+    private final UserRepository userRepository;
     private final PlayerValuationCalculator calculator = new PlayerValuationCalculator();
 
     public ValuationServiceImpl(ValuationRepository valuationRepository, ValuationPersistenceMapper mapper,
                                 NormalizationRangeRepository normalizationRangeRepository,
                                 PlayerRepository playerRepository, StrategyConfigRepository strategyRepository,
-                                JpaUserEntityRepository userRepository) {
+                                UserRepository userRepository) {
         this.valuationRepository = valuationRepository;
         this.mapper = mapper;
         this.normalizationRangeRepository = normalizationRangeRepository;
@@ -52,7 +53,7 @@ public class ValuationServiceImpl implements ValuationService {
             }
             PlayerEntity player = playerRepository.findById(playerId).
                 orElseThrow(() -> new PlayerNotFoundException(playerId));
-            UserEntity user = userRepository.findById(userId).orElseThrow(UserNotFoundException::new);
+            User user = userRepository.findById(userId).orElseThrow(UserNotFoundException::new);
             StrategyConfig strategyConfig = strategyRepository.findFirstByUserIdAndEstado(userId, StrategyStatus.ACTUAL)
                 .orElseThrow(() -> new ValuationDomainException("No strategy config found for userId: " + userId));
             BigDecimal v = calculator.calculate(mapper.toSnapshot(player), strategyConfig,

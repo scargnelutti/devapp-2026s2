@@ -61,8 +61,8 @@ class WeeklyValuationServiceTest {
                 holdingRepository,
                 valuationRepository,
                 mapper,
-                normalizationRangeRepository,
-                userRepository);
+                normalizationRangeRepository
+        );
 
         userWithStrategy = new UserEntity(1L, "user1", "user1@example.com", "hash1", null, null, null);
 

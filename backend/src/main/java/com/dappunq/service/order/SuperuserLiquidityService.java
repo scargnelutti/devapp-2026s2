@@ -2,7 +2,7 @@ package com.dappunq.service.order;
 
 import com.dappunq.model.order.Orden;
 import com.dappunq.model.order.TipoOperacionOrden;
-import com.dappunq.persistence.JpaUserEntityRepository;
+import com.dappunq.persistence.UserRepository;
 import com.dappunq.persistence.order.OrdenRepository;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -12,7 +12,7 @@ import java.math.BigDecimal;
 
 @Service
 public class SuperuserLiquidityService {
-    private final JpaUserEntityRepository users;
+    private final UserRepository users;
     private final OrderAssetService assets;
     private final OrdenRepository orders;
     private final OrderSettlementService settlement;
@@ -20,7 +20,7 @@ public class SuperuserLiquidityService {
     @Value("${valuation.superuser.username:superuser}")
     private String superuserName;
 
-    public SuperuserLiquidityService(JpaUserEntityRepository users,
+    public SuperuserLiquidityService(UserRepository users,
                                      OrderAssetService assets,
                                      OrdenRepository orders,
                                      OrderSettlementService settlement) {

@@ -22,7 +22,6 @@ public class SuperuserInitializationService {
     private final UserRepository userRepository;
     private final StrategyConfigRepository strategyConfigRepository;
     private final HoldingsValuationService holdingsValuationService;
-    private final ValuationPersistenceMapper mapper;
     private final PasswordEncoder passwordEncoder;
     private final InitialHoldingsService initialHoldingsService;
 
@@ -37,7 +36,6 @@ public class SuperuserInitializationService {
                                           InitialHoldingsService initialHoldingsService) {
         this.userRepository = userRepository;
         this.strategyConfigRepository = strategyConfigRepository;
-        this.mapper = mapper;
         this.passwordEncoder = passwordEncoder;
         this.holdingsValuationService = holdingsValuationService;
         this.initialHoldingsService = initialHoldingsService;

@@ -4,7 +4,6 @@ import com.dappunq.exception.UserNotFoundException;
 import com.dappunq.model.valuation.*;
 import com.dappunq.persistence.StrategyConfigRepository;
 import com.dappunq.persistence.UserRepository;
-import com.dappunq.persistence.ValuationPersistenceMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,14 +17,11 @@ public class StrategyConfigurationServiceImpl implements StrategyConfigurationSe
 
     private final UserRepository users;
     private final StrategyConfigRepository configs;
-    private final ValuationPersistenceMapper mapper;
 
     public StrategyConfigurationServiceImpl(UserRepository users,
-                                            StrategyConfigRepository configs,
-                                            ValuationPersistenceMapper mapper) {
+                                            StrategyConfigRepository configs) {
         this.users = users;
         this.configs = configs;
-        this.mapper = mapper;
     }
 
     @Transactional

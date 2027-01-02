@@ -28,8 +28,7 @@ public class WeeklyValuationService {
     private final ValuationPersistenceMapper mapper;
     private final NormalizationRangeRepository normalizationRangeRepository;
     private final PlayerValuationCalculator calculator = new PlayerValuationCalculator();
-    private final UserRepository userRepository;
-    // TODO: sacar UserRepository
+
     private final Clock clock = Clock.system(ZoneId.of("America/Argentina/Buenos_Aires"));
 
     public WeeklyValuationService(ScrapingService scrapingService,
@@ -38,7 +37,7 @@ public class WeeklyValuationService {
                                   HoldingRepository holdingRepository,
                                   ValuationRepository valuationRepository,
                                   ValuationPersistenceMapper mapper,
-                                  NormalizationRangeRepository normalizationRangeRepository, UserRepository userRepository) {
+                                  NormalizationRangeRepository normalizationRangeRepository) {
         this.scrapingService = scrapingService;
         this.playerRepository = playerRepository;
         this.strategyConfigRepository = strategyConfigRepository;
@@ -46,7 +45,6 @@ public class WeeklyValuationService {
         this.valuationRepository = valuationRepository;
         this.mapper = mapper;
         this.normalizationRangeRepository = normalizationRangeRepository;
-        this.userRepository = userRepository;
     }
 
     @Transactional
