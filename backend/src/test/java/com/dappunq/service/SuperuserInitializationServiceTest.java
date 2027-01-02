@@ -1,6 +1,7 @@
 package com.dappunq.service;
 
 import com.dappunq.model.User;
+import com.dappunq.model.order.SaldoCreditos;
 import com.dappunq.model.valuation.*;
 import com.dappunq.persistence.StrategyConfigRepository;
 import com.dappunq.persistence.UserRepository;
@@ -47,7 +48,7 @@ class SuperuserInitializationServiceTest {
     @BeforeEach
     void setUp() {
         suService = new SuperuserInitializationService(userRepository, strategyConfigRepository, mapper, passwordEncoder, holdingsValuationService, null);
-        superuser = new User(999L, "superuser", "superuser@example.com", "hash999");
+        superuser = new User(999L, "superuser", "superuser@example.com", "hash999", mock(SaldoCreditos.class));
     }
 
     @Test

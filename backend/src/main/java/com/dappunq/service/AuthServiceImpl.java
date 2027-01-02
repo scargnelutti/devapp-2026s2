@@ -57,15 +57,15 @@ public class AuthServiceImpl implements AuthService {
             throw new UserAlreadyExistsException();
         }
 
-        User user = new User(null, nombreNormalizado, email, passwordEncoder.encode(password));
-        userRepository.save(user);
+        User user = new User(nombreNormalizado, email, passwordEncoder.encode(password));
+        User userCreated = userRepository.crear(user);
 
         invitations.findSentByEmail(EmailNormalizer.normalize(email))
                 .ifPresent(invitation -> {
                     if (invitation.getInvitadoId() == null) {
-                        invitation.aceptar(user.getId());
+                        invitation.aceptar(userCreated.getId());
                         invitations.save(invitation);
-                        benefits.save(new BeneficioCompra(null, invitation.getId(), user.getId(),
+                        benefits.save(new BeneficioCompra(null, invitation.getId(), userCreated.getId(),
                                 TipoBeneficio.INVITADO, EstadoBeneficio.DISPONIBLE,
                                 java.time.LocalDateTime.now(ZoneOffset.UTC), null));
                     }

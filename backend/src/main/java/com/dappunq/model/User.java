@@ -1,9 +1,11 @@
 package com.dappunq.model;
 
 import com.dappunq.exception.InvalidUserDataException;
+import com.dappunq.model.order.SaldoCreditos;
 
 import java.io.Serial;
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.util.Objects;
 
 public class User implements Serializable {
@@ -14,16 +16,18 @@ public class User implements Serializable {
     private String nombre;
     private String email;
     private String passwordHash;
+    private SaldoCreditos saldoCreditos;
 
-    public User(Long id, String nombre, String email, String passwordHash) {
+    public User(Long id, String nombre, String email, String passwordHash, SaldoCreditos saldoCreditos) {
         setId(id);
         setNombre(nombre);
         setEmail(email);
         setPasswordHash(passwordHash);
+        setSaldoCreditos(saldoCreditos);
     }
 
     public User(String nombre, String email, String passwordHash) {
-        this(null, nombre, email, passwordHash);
+        this(null, nombre, email, passwordHash, new SaldoCreditos(new BigDecimal("100.00"), new BigDecimal("0.00")));
     }
 
     public Long getId() {
@@ -72,6 +76,17 @@ public class User implements Serializable {
             throw new InvalidUserDataException("La contraseña es obligatoria");
         }
         this.passwordHash = passwordHash.trim();
+    }
+
+    public void setSaldoCreditos(SaldoCreditos saldoCreditos) {
+        if (saldoCreditos == null) {
+            throw new InvalidUserDataException("El saldo de créditos es obligatorio");
+        }
+        this.saldoCreditos = saldoCreditos;
+    }
+
+    public SaldoCreditos getSaldoCreditos() {
+        return saldoCreditos;
     }
 
     @Override

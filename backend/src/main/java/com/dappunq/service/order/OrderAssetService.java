@@ -1,5 +1,6 @@
 package com.dappunq.service.order;
 
+import com.dappunq.model.User;
 import com.dappunq.model.order.Orden;
 import com.dappunq.model.order.SaldoCreditos;
 import com.dappunq.model.order.TenenciaTokens;
@@ -18,7 +19,7 @@ import java.util.Map;
 
 @Service
 public class OrderAssetService {
-    private final JpaUserEntityRepository users;
+    private final UserRepository users;
     private final PlayerRepository players;
     private final HoldingRepository holdings;
     private final StrategyConfigRepository strategies;
@@ -26,7 +27,7 @@ public class OrderAssetService {
     private final PlayerValuationCalculator calculator = new PlayerValuationCalculator();
     private final NormalizationRangeRepository normalizationRangeRepository;
 
-    public OrderAssetService(JpaUserEntityRepository users,
+    public OrderAssetService(UserRepository users,
                              PlayerRepository players,
                              HoldingRepository holdings,
                              StrategyConfigRepository strategies,
@@ -71,13 +72,15 @@ public class OrderAssetService {
 
     @Transactional
     public void reservar(Orden orden) {
-        UserEntity usuario = usuarioBloqueado(orden.getUsuarioId());
+        User usuario = usuarioBloqueado(orden.getUsuarioId());
         if (orden.getTipoOperacion() == TipoOperacionOrden.COMPRA) {
-            SaldoCreditos saldo = saldo(usuario);
+            // TODO: delegar al usuario el manejo del saldo (en otras palabras, evitar ese getSaldo y setSaldo)
+            SaldoCreditos saldo = usuario.getSaldoCreditos();
             saldo.reservar(orden.precioMaximoTotal());
-            actualizarSaldo(usuario, saldo);
+            usuario.setSaldoCreditos(saldo);
 
             // TODO: habrá que hacer un crear del user cuando éste deje de ser Entity
+            users.actualizar(usuario);
             return;
         }
         Holding holding = tenenciaBloqueada(usuario.getId(), orden.getJugadorId());
@@ -91,12 +94,13 @@ public class OrderAssetService {
     @Transactional
     public void liberarReserva(Orden orden) {
         if (orden.getTipoOperacion() == TipoOperacionOrden.COMPRA) {
-            UserEntity usuario = usuarioBloqueado(orden.getUsuarioId());
-            SaldoCreditos saldo = saldo(usuario);
+            User usuario = usuarioBloqueado(orden.getUsuarioId());
+            SaldoCreditos saldo = usuario.getSaldoCreditos();
             saldo.liberar(orden.precioMaximoTotal());
-            actualizarSaldo(usuario, saldo);
+            usuario.setSaldoCreditos(saldo);
 
             // TODO: habrá que hacer un crear del user cuando éste deje de ser Entity
+            users.actualizar(usuario);
             return;
         }
         Holding holding = tenenciaBloqueada(orden.getUsuarioId(), orden.getJugadorId());
@@ -110,20 +114,23 @@ public class OrderAssetService {
     @Transactional
     public void liquidar(Orden compra, Orden venta, BigDecimal precioLiquidado,
                          BigDecimal importeComprador) {
+        // TODO: evaluar delegar a Holding algunas tareas
         Long firstUserId = compra.getUsuarioId().compareTo(venta.getUsuarioId()) < 0
                 ? compra.getUsuarioId() : venta.getUsuarioId();
         Long secondUserId = compra.getUsuarioId().compareTo(venta.getUsuarioId()) < 0
                 ? venta.getUsuarioId() : compra.getUsuarioId();
-        UserEntity firstUser = usuarioBloqueado(firstUserId);
-        UserEntity secondUser = usuarioBloqueado(secondUserId);
-        UserEntity comprador = compra.getUsuarioId().equals(firstUserId) ? firstUser : secondUser;
-        UserEntity vendedor = venta.getUsuarioId().equals(firstUserId) ? firstUser : secondUser;
-        SaldoCreditos saldoComprador = saldo(comprador);
+        User firstUser = usuarioBloqueado(firstUserId);
+        User secondUser = usuarioBloqueado(secondUserId);
+        User comprador = compra.getUsuarioId().equals(firstUserId) ? firstUser : secondUser;
+        User vendedor = venta.getUsuarioId().equals(firstUserId) ? firstUser : secondUser;
+        SaldoCreditos saldoComprador = comprador.getSaldoCreditos();
         saldoComprador.liquidarCompra(compra.precioMaximoTotal(), importeComprador);
-        actualizarSaldo(comprador, saldoComprador);
-        SaldoCreditos saldoVendedor = saldo(vendedor);
+        comprador.setSaldoCreditos(saldoComprador);
+        SaldoCreditos saldoVendedor = vendedor.getSaldoCreditos();
         saldoVendedor.acreditar(precioLiquidado);
-        actualizarSaldo(vendedor, saldoVendedor);
+        vendedor.setSaldoCreditos(saldoVendedor);
+        users.actualizar(comprador);
+        users.actualizar(vendedor);
 
         Holding tenenciaVendedor = tenenciaBloqueada(vendedor.getId(), compra.getJugadorId());
         TenenciaTokens tokensVendedor = tokens(tenenciaVendedor);
@@ -143,7 +150,7 @@ public class OrderAssetService {
             tenenciaComprador = crearTenencia(comprador, compra.getJugadorId(), compra.getCantidad());
             holdings.crear(tenenciaComprador);
         }
-//        holdings.crear(tenenciaComprador);
+
     }
 
     @Transactional
@@ -153,12 +160,12 @@ public class OrderAssetService {
                 .orElse(false);
     }
 
-    private SaldoCreditos saldo(UserEntity user) {
-        return new SaldoCreditos(user.getCreditosDisponibles(), user.getCreditosBloqueados());
+    private SaldoCreditos saldo(User user) {
+        return user.getSaldoCreditos();
     }
 
-    private void actualizarSaldo(UserEntity user, SaldoCreditos saldo) {
-        user.actualizarSaldoCreditos(saldo.getDisponibles(), saldo.getBloqueados());
+    private void actualizarSaldo(User user, SaldoCreditos saldo) {
+        user.setSaldoCreditos(saldo);
     }
 
     private TenenciaTokens tokens(Holding holding) {
@@ -169,7 +176,7 @@ public class OrderAssetService {
         holding.actualizarTokens(tokens.getCantidad(), tokens.getBloqueados());
     }
 
-    private UserEntity usuarioBloqueado(Long id) {
+    private User usuarioBloqueado(Long id) {
         return users.findByIdForUpdate(id).orElseThrow(() ->
                 new OrdenException(CodigoErrorOrden.ORDEN_NO_ENCONTRADA, "El usuario no existe"));
     }
@@ -180,7 +187,7 @@ public class OrderAssetService {
                         "El usuario no tiene tokens libres suficientes"));
     }
 
-    private Holding crearTenencia(UserEntity comprador, Long jugadorId, int cantidad) {
+    private Holding crearTenencia(User comprador, Long jugadorId, int cantidad) {
         PlayerEntity player = players.findById(jugadorId).orElseThrow(() ->
                 new OrdenException(CodigoErrorOrden.JUGADOR_NO_ENCONTRADO, "El jugador no existe"));
         StrategyConfig active = strategies.findFirstByUserIdAndEstado(

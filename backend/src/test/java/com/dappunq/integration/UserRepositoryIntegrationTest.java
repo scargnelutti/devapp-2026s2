@@ -6,7 +6,6 @@ import com.dappunq.persistence.UserMapper;
 import com.dappunq.persistence.UserRepository;
 import com.dappunq.persistence.UserRepositoryImpl;
 import com.dappunq.persistence.entities.UserEntity;
-import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -49,22 +48,20 @@ class UserRepositoryIntegrationTest {
     @Autowired
     private JpaUserEntityRepository jpaUserEntityRepository;
 
-    @Autowired
-    private EntityManager entityManager;
-
     @Test
     @DisplayName("Should crear a new User, assign database ID, and retrieve it by ID")
     void shouldSaveAndRetrieveNewUser() {
         User user = new User("juanPerez", "juan@example.com", "hashedPassword123");
 
-        User saved = userRepository.save(user);
+        User saved = userRepository.crear(user);
 
         assertThat(saved).isNotNull();
         assertThat(saved.getId()).isNotNull().isPositive();
-        assertThat(user.getId()).isEqualTo(saved.getId());
         assertThat(saved.getNombre()).isEqualTo("juanPerez");
         assertThat(saved.getEmail()).isEqualTo("juan@example.com");
         assertThat(saved.getPasswordHash()).isEqualTo("hashedPassword123");
+        assertThat(saved.getSaldoCreditos().getDisponibles()).isEqualByComparingTo("100.00");
+        assertThat(saved.getSaldoCreditos().getBloqueados()).isEqualByComparingTo("0.00");
 
         Optional<User> found = userRepository.findById(saved.getId());
         assertThat(found).isPresent();
@@ -72,14 +69,15 @@ class UserRepositoryIntegrationTest {
         assertThat(found.get().getNombre()).isEqualTo("juanPerez");
         assertThat(found.get().getEmail()).isEqualTo("juan@example.com");
         assertThat(found.get().getPasswordHash()).isEqualTo("hashedPassword123");
+        assertThat(found.get().getSaldoCreditos().getDisponibles()).isEqualByComparingTo("100.00");
+        assertThat(found.get().getSaldoCreditos().getBloqueados()).isEqualByComparingTo("0.00");
     }
 
     @Test
     @DisplayName("Should find user by nombre case-insensitively and handle whitespace")
     void shouldFindUserByNombreIgnoreCase() {
         User user = new User("MariaLopez", "maria@example.com", "passHash456");
-        userRepository.save(user);
-        entityManager.flush();
+        userRepository.crear(user);
 
         Optional<User> exactMatch = userRepository.findByNombreIgnoreCase("MariaLopez");
         Optional<User> lowerMatch = userRepository.findByNombreIgnoreCase("marialopez");
@@ -108,8 +106,7 @@ class UserRepositoryIntegrationTest {
     void shouldPreservePersistenceMetadataOnUserEntityWithoutLeakingToDomain() {
         LocalDateTime beforeSave = LocalDateTime.now().minusSeconds(1);
 
-        User saved = userRepository.save(new User("metaUser", "meta@example.com", "metaHash"));
-        entityManager.flush();
+        User saved = userRepository.crear(new User("metaUser", "meta@example.com", "metaHash"));
 
         UserEntity entity = jpaUserEntityRepository.findById(saved.getId()).orElseThrow();
         assertThat(entity.getCreatedAt()).isNotNull();
@@ -125,8 +122,7 @@ class UserRepositoryIntegrationTest {
     @Test
     @DisplayName("Should update existing user and preserve original createdAt")
     void shouldUpdateExistingUserAndPreserveCreatedAt() {
-        User saved = userRepository.save(new User("userBeforeUpdate", "before@example.com", "oldHash"));
-        entityManager.flush();
+        User saved = userRepository.crear(new User("userBeforeUpdate", "before@example.com", "oldHash"));
 
         UserEntity initialEntity = jpaUserEntityRepository.findById(saved.getId()).orElseThrow();
         LocalDateTime originalCreatedAt = initialEntity.getCreatedAt();
@@ -134,12 +130,7 @@ class UserRepositoryIntegrationTest {
 
         saved.setNombre("userAfterUpdate");
         saved.setPasswordHash("newHash");
-        User updated = userRepository.save(saved);
-        entityManager.flush();
-
-        assertThat(updated.getId()).isEqualTo(saved.getId());
-        assertThat(updated.getNombre()).isEqualTo("userAfterUpdate");
-        assertThat(updated.getPasswordHash()).isEqualTo("newHash");
+        userRepository.actualizar(saved);
 
         UserEntity reloadedEntity = jpaUserEntityRepository.findById(saved.getId()).orElseThrow();
         assertThat(reloadedEntity.getNombre()).isEqualTo("userAfterUpdate");
@@ -150,22 +141,20 @@ class UserRepositoryIntegrationTest {
     @Test
     @DisplayName("Should reject duplicate username with DataIntegrityViolationException")
     void shouldRejectDuplicateUsername() {
-        userRepository.save(new User("uniqueUser", "unique1@example.com", "hash1"));
-        entityManager.flush();
+        userRepository.crear(new User("uniqueUser", "unique1@example.com", "hash1"));
         User duplicateUser = new User("uniqueUser", "unique2@example.com", "hash2");
 
-        assertThatThrownBy(() -> userRepository.save(duplicateUser))
+        assertThatThrownBy(() -> userRepository.crear(duplicateUser))
                 .isInstanceOf(DataIntegrityViolationException.class);
     }
 
     @Test
     @DisplayName("Should reject duplicate email with DataIntegrityViolationException")
     void shouldRejectDuplicateEmail() {
-        userRepository.save(new User("emailUserOne", "shared@example.com", "hash1"));
-        entityManager.flush();
+        userRepository.crear(new User("emailUserOne", "shared@example.com", "hash1"));
         User userWithDuplicateEmail = new User("emailUserTwo", "shared@example.com", "hash2");
 
-        assertThatThrownBy(() -> userRepository.save(userWithDuplicateEmail))
+        assertThatThrownBy(() -> userRepository.crear(userWithDuplicateEmail))
             .isInstanceOf(DataIntegrityViolationException.class);
     }
 
@@ -180,7 +169,7 @@ class UserRepositoryIntegrationTest {
     @Test
     @DisplayName("Should throw IllegalArgumentException when saving null user")
     void shouldThrowWhenSavingNullUser() {
-        assertThatThrownBy(() -> userRepository.save(null))
+        assertThatThrownBy(() -> userRepository.crear(null))
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
@@ -189,9 +178,8 @@ class UserRepositoryIntegrationTest {
     void shouldCountPersistedRegisteredUsers() {
         assertThat(userRepository.countRegisteredUsers()).isZero();
 
-        userRepository.save(new User("primerUsuario", "primer@example.com", "hash1"));
-        userRepository.save(new User("segundoUsuario", "segundo@example.com", "hash2"));
-        entityManager.flush();
+        userRepository.crear(new User("primerUsuario", "primer@example.com", "hash1"));
+        userRepository.crear(new User("segundoUsuario", "segundo@example.com", "hash2"));
 
         assertThat(userRepository.countRegisteredUsers()).isEqualTo(2);
     }

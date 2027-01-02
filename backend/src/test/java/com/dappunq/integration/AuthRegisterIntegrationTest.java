@@ -72,7 +72,7 @@ class AuthRegisterIntegrationTest {
     @Test
     void shouldRejectDuplicateUser() throws Exception {
         // Pre-persist via the domain repository boundary (as the new architecture requires)
-        userRepository.save(new User("duplicado", "duplicado@example.com", passwordEncoder.encode("secret")));
+        userRepository.crear(new User("duplicado", "duplicado@example.com", passwordEncoder.encode("secret")));
 
         mockMvc.perform(post("/register")
                         .contentType("application/json")

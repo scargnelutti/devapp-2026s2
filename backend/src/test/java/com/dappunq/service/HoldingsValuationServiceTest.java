@@ -3,6 +3,7 @@ package com.dappunq.service;
 import com.dappunq.model.User;
 import com.dappunq.model.order.EstadoOrden;
 import com.dappunq.model.order.Orden;
+import com.dappunq.model.order.SaldoCreditos;
 import com.dappunq.model.order.TipoOperacionOrden;
 import com.dappunq.model.valuation.*;
 import com.dappunq.persistence.*;
@@ -21,8 +22,7 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class HoldingsValuationServiceTest {
@@ -46,8 +46,7 @@ class HoldingsValuationServiceTest {
 
     @Test
     void revalueAcumulaSobreValorUnitarioPersistidoYRegistraHistorial() {
-        UserEntity user = new UserEntity(1L, "user", "user@example.com", "hash", null);
-        User userModel = new User(user.getId(), user.getNombre(), user.getEmail(), user.getPasswordHash());
+        User user = new User(1L, "user", "user@example.com", "hash", mock(SaldoCreditos.class));
         TeamEntity team = new TeamEntity(1L, "Team");
         LeagueEntity league = new LeagueEntity(1L, "League", "Region");
         PlayerEntity player = new PlayerEntity(1L, "Player", team, league, 10, 180, 75,
@@ -70,7 +69,7 @@ class HoldingsValuationServiceTest {
         ));
 
         when(players.findById(1L)).thenReturn(Optional.of(player));
-        when(userRepository.findById(1L)).thenReturn(Optional.of(userModel));
+        when(userRepository.findById(1L)).thenReturn(Optional.of(user));
         int count = new HoldingsValuationService(holdings, valuationRepository, players, mapper,
                         normalizationRangeRepository, userRepository)
                 .revalue(1L, config, ExecutionType.MANUAL);

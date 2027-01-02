@@ -6,7 +6,6 @@ import com.dappunq.model.invitacion.Invitacion;
 import com.dappunq.persistence.invitacion.InvitacionMapper;
 import com.dappunq.persistence.invitacion.InvitationRepository;
 import com.dappunq.persistence.invitacion.InvitationRepositoryImpl;
-import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
@@ -42,9 +41,6 @@ class InvitationRepositoryIntegrationTest {
     @Autowired
     private InvitationRepository invitations;
 
-    @Autowired
-    private EntityManager entityManager;
-
     @Test
     void preservesStateAndRejectsNormalizedEmailUniqueness() {
         Invitacion first = new Invitacion(null, 10L,
@@ -53,7 +49,6 @@ class InvitationRepositoryIntegrationTest {
         Invitacion saved = invitations.save(first);
         saved.marcarEnviada(LocalDateTime.now());
         invitations.save(saved);
-        entityManager.flush();
 
         assertThat(invitations.findSentByEmail(
                 EmailNormalizer.normalize(" invitado@ejemplo.com "))).isPresent();

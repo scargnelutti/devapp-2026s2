@@ -4,7 +4,6 @@ import com.dappunq.model.valuation.*;
 import com.dappunq.persistence.*;
 import com.dappunq.persistence.entities.*;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InOrder;
@@ -65,7 +64,7 @@ class WeeklyValuationServiceTest {
                 normalizationRangeRepository,
                 userRepository);
 
-        userWithStrategy = new UserEntity(1L, "user1", "user1@example.com", "hash1", null);
+        userWithStrategy = new UserEntity(1L, "user1", "user1@example.com", "hash1", null, null, null);
 
         TeamEntity team = new TeamEntity(1L, "Team A");
         LeagueEntity league = new LeagueEntity(1L, "League A", "Region A");

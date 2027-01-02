@@ -76,7 +76,7 @@ class InvitationControllerE2ETest {
 
     @Test
     void rejectsInvalidEmailAndWrongJwtOwner() throws Exception {
-        User inviter = users.save(new User("inviter", "inviter@example.com",
+        User inviter = users.crear(new User("inviter", "inviter@example.com",
                 passwordEncoder.encode("secreto123")));
 
         mockMvc.perform(post("/users/{id}/invite", inviter.getId())
@@ -102,7 +102,7 @@ class InvitationControllerE2ETest {
 
     @Test
     void registrationNormalizesAndAttributesSentInvitation() throws Exception {
-        User inviter = users.save(new User("inviterAttribution", "inviter-attribution@example.com",
+        User inviter = users.crear(new User("inviterAttribution", "inviter-attribution@example.com",
                 passwordEncoder.encode("secreto123")));
         Invitacion sent = new Invitacion(null, inviter.getId(),
                 EmailNormalizer.normalize(" Invitado@Ejemplo.COM "),

@@ -45,7 +45,7 @@ public class SuperuserInitializationService {
 
     public User getOrCreateSuperuser() {
         return userRepository.findByNombreIgnoreCase(superuserUsername)
-                .orElseGet(() -> userRepository.save(new User(
+                .orElseGet(() -> userRepository.crear(new User(
                         superuserUsername,
                         "superuser@example.com",
                         passwordEncoder.encode("superuser_password")

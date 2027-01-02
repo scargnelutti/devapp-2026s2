@@ -2,6 +2,7 @@ package com.dappunq.unit;
 
 import com.dappunq.exception.InvalidUserDataException;
 import com.dappunq.model.User;
+import com.dappunq.model.order.SaldoCreditos;
 import com.dappunq.persistence.UserMapper;
 import com.dappunq.persistence.entities.UserEntity;
 import org.junit.jupiter.api.BeforeEach;
@@ -12,6 +13,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -39,7 +41,8 @@ class UserMapperTest {
         @Test
         @DisplayName("Should map valid user with ID to UserEntity")
         void shouldMapUserWithIdToEntity() {
-            User user = new User(1L, "usuarioTest", "usuario@example.com", "hash123");
+            User user = new User(1L, "usuarioTest", "usuario@example.com", "hash123",
+                new SaldoCreditos(new BigDecimal("100.00"), new BigDecimal("0.00")));
 
             UserEntity entity = userMapper.toEntity(user);
 
@@ -54,7 +57,8 @@ class UserMapperTest {
         @Test
         @DisplayName("Should map valid user without ID to UserEntity")
         void shouldMapUserWithoutIdToEntity() {
-            User user = new User(null, "nuevoUsuario", "nuevo@example.com", "secretHash");
+            User user = new User(null, "nuevoUsuario", "nuevo@example.com", "secretHash",
+                new SaldoCreditos(new BigDecimal("100.00"), new BigDecimal("0.00")));
 
             UserEntity entity = userMapper.toEntity(user);
 
@@ -91,7 +95,8 @@ class UserMapperTest {
         @DisplayName("Should map valid UserEntity to domain User and not expose createdAt")
         void shouldMapUserEntityToDomainUser() {
             LocalDateTime createdAt = LocalDateTime.now().minusDays(1);
-            UserEntity entity = new UserEntity(10L, "usuarioPersistido", "persistido@example.com", "hashValido", createdAt);
+            UserEntity entity = new UserEntity(10L, "usuarioPersistido", "persistido@example.com",
+                "hashValido", new BigDecimal("100.00"), new BigDecimal("0.00"), createdAt);
 
             User user = userMapper.toDomain(entity);
 
@@ -105,7 +110,8 @@ class UserMapperTest {
         @Test
         @DisplayName("Should map UserEntity without ID to domain User")
         void shouldMapUserEntityWithoutIdToDomainUser() {
-            UserEntity entity = new UserEntity(null, "usuarioSinId", "sin-id@example.com", "hashValido", null);
+            UserEntity entity = new UserEntity(null, "usuarioSinId", "sin-id@example.com",
+                "hashValido", new BigDecimal("100.00"), new BigDecimal("0.00"), null);
 
             User user = userMapper.toDomain(entity);
 
@@ -119,7 +125,8 @@ class UserMapperTest {
         @Test
         @DisplayName("Should normalize surrounding whitespace from entity nombre")
         void shouldNormalizeSurroundingWhitespaceFromEntityNombre() {
-            UserEntity entity = new UserEntity(2L, "  nombreConEspacios  ", "espacios@example.com", "hashValido", null);
+            UserEntity entity = new UserEntity(2L, "  nombreConEspacios  ", "espacios@example.com",
+                "hashValido", new BigDecimal("100.00"), new BigDecimal("0.00"), null);
 
             User user = userMapper.toDomain(entity);
 
@@ -131,7 +138,8 @@ class UserMapperTest {
         @ValueSource(strings = {" ", "  ", "\t", "\n"})
         @DisplayName("Should enforce domain invariant and reject corrupted entity with blank or null nombre")
         void shouldRejectCorruptedEntityWithBlankOrNullNombre(String invalidNombre) {
-            UserEntity entity = new UserEntity(1L, invalidNombre, "valid@example.com", "validHash", null);
+            UserEntity entity = new UserEntity(1L, invalidNombre, "valid@example.com",
+                "validHash", new BigDecimal("100.00"), new BigDecimal("0.00"), null);
 
             assertThatThrownBy(() -> userMapper.toDomain(entity))
                     .isInstanceOf(InvalidUserDataException.class)
@@ -143,7 +151,8 @@ class UserMapperTest {
         @ValueSource(strings = {" ", "  ", "\t", "\n"})
         @DisplayName("Should enforce domain invariant and reject corrupted entity with blank or null passwordHash")
         void shouldRejectCorruptedEntityWithBlankOrNullPasswordHash(String invalidPasswordHash) {
-            UserEntity entity = new UserEntity(1L, "nombreValido", "valid@example.com", invalidPasswordHash, null);
+            UserEntity entity = new UserEntity(1L, "nombreValido", "valid@example.com",
+                invalidPasswordHash, new BigDecimal("100.00"), new BigDecimal("0.00"), null);
 
             assertThatThrownBy(() -> userMapper.toDomain(entity))
                     .isInstanceOf(InvalidUserDataException.class)
@@ -153,8 +162,10 @@ class UserMapperTest {
         @Test
         @DisplayName("Should enforce domain invariant and reject entity with negative or zero ID")
         void shouldRejectEntityWithNonPositiveId() {
-            UserEntity zeroIdEntity = new UserEntity(0L, "nombre", "valid@example.com", "hash", null);
-            UserEntity negativeIdEntity = new UserEntity(-1L, "nombre", "valid@example.com", "hash", null);
+            UserEntity zeroIdEntity = new UserEntity(0L, "nombre", "valid@example.com",
+                "hash", new BigDecimal("100.00"), new BigDecimal("0.00"), null);
+            UserEntity negativeIdEntity = new UserEntity(-1L, "nombre", "valid@example.com",
+                "hash", new BigDecimal("100.00"), new BigDecimal("0.00"), null);
 
             assertThatThrownBy(() -> userMapper.toDomain(zeroIdEntity))
                     .isInstanceOf(InvalidUserDataException.class)
@@ -173,7 +184,8 @@ class UserMapperTest {
         @Test
         @DisplayName("Should preserve domain User through toEntity and back toDomain")
         void shouldPreserveUserThroughRoundTrip() {
-            User original = new User(5L, "roundtripUser", "roundtrip@example.com", "hash456");
+            User original = new User(5L, "roundtripUser", "roundtrip@example.com",
+                "hash456", new SaldoCreditos(new BigDecimal("100.00"), new BigDecimal("0.00")));
 
             UserEntity entity = userMapper.toEntity(original);
             User reconstructed = userMapper.toDomain(entity);
@@ -188,7 +200,8 @@ class UserMapperTest {
         @Test
         @DisplayName("Should preserve UserEntity through toDomain and back toEntity")
         void shouldPreserveUserEntityThroughRoundTrip() {
-            UserEntity originalEntity = new UserEntity(7L, "entityRoundTrip", "roundtrip@example.com", "hash789", null);
+            UserEntity originalEntity = new UserEntity(7L, "entityRoundTrip", "roundtrip@example.com",
+                "hash789", new BigDecimal("100.00"), new BigDecimal("0.00"), null);
 
             User domainUser = userMapper.toDomain(originalEntity);
             UserEntity reconstructedEntity = userMapper.toEntity(domainUser);

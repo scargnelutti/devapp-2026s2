@@ -1,5 +1,6 @@
 package com.dappunq.security;
 
+import com.dappunq.model.order.SaldoCreditos;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
@@ -8,6 +9,7 @@ import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.test.util.ReflectionTestUtils;
 
+import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 
@@ -40,7 +42,8 @@ class JwtServiceTest {
         ReflectionTestUtils.setField(jwtService, "expirationMs", 3_600_000L);
 
         UserPrincipal principal = new UserPrincipal(
-                new com.dappunq.model.User(42L, "usuario42", "usuario42@example.com", "encoded-secret"));
+                new com.dappunq.model.User(42L, "usuario42", "usuario42@example.com",
+                    "encoded-secret", new SaldoCreditos(new BigDecimal("100.00"), new BigDecimal("0.00"))));
 
         String token = jwtService.generateToken(principal);
         Claims claims = Jwts.parser()

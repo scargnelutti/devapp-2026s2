@@ -2,6 +2,7 @@ package com.dappunq.e2e;
 
 import com.dappunq.TestUtils;
 import com.dappunq.model.User;
+import com.dappunq.model.order.SaldoCreditos;
 import com.dappunq.model.valuation.*;
 import com.dappunq.persistence.*;
 import com.dappunq.persistence.entities.*;
@@ -110,7 +111,8 @@ class HoldingsInvariantE2ETest {
         doNothing().when(scrapingService).scrape(anyInt());
 
         user = userRepository.save(new UserEntity("invariant_user", "invariant@example.com", passwordEncoder.encode("secret")));
-        token = "Bearer " + jwtService.generateToken(new UserPrincipal(new User(user.getId(), user.getNombre(), user.getEmail(), user.getPasswordHash())));
+        token = "Bearer " + jwtService.generateToken(new UserPrincipal(new User(user.getId(), user.getNombre(),
+            user.getEmail(), user.getPasswordHash(), new SaldoCreditos(new BigDecimal("100.00"), new BigDecimal("0.00")))));
         apiKey = apiKeyService.rotateScrapingApiKey();
 
         TeamEntity team = teamRepository.save(new TeamEntity(1L, "Team Test"));

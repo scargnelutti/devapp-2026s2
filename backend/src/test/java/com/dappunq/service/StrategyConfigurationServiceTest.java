@@ -41,7 +41,7 @@ class StrategyConfigurationServiceTest {
     @BeforeEach
     void setUp() {
         service = new StrategyConfigurationServiceImpl(userRepository, strategyConfigRepository, mapper);
-        user = new UserEntity(1L, "testuser", "testuser@example.com", "hash", null);
+        user = new UserEntity(1L, "testuser", "testuser@example.com", "hash", null, null, null);
 
         validWeightsA = new EnumMap<>(Metric.class);
         validWeightsA.put(Metric.GOALS, BigDecimal.valueOf(30));

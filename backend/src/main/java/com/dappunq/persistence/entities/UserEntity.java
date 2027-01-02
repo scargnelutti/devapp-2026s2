@@ -37,16 +37,18 @@ public class UserEntity {
     protected UserEntity() {
     }
 
-    public UserEntity(Long id, String nombre, String email, String passwordHash, LocalDateTime createdAt) {
+    public UserEntity(Long id, String nombre, String email, String passwordHash, BigDecimal creditosDisponibles, BigDecimal creditosBloqueados, LocalDateTime createdAt) {
         this.id = id;
         this.nombre = nombre;
         this.email = email;
         this.passwordHash = passwordHash;
+        this.creditosDisponibles = creditosDisponibles;
+        this.creditosBloqueados = creditosBloqueados;
         this.createdAt = createdAt;
     }
 
     public UserEntity(String nombre, String email, String passwordHash) {
-        this(null, nombre, email, passwordHash, null);
+        this(null, nombre, email, passwordHash, new BigDecimal("100.00"), new BigDecimal("0.00"), null);
     }
 
     @PrePersist

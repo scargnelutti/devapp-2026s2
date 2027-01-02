@@ -2,6 +2,7 @@ package com.dappunq.e2e;
 
 import com.dappunq.TestUtils;
 import com.dappunq.model.User;
+import com.dappunq.model.order.SaldoCreditos;
 import com.dappunq.model.valuation.*;
 import com.dappunq.persistence.*;
 import com.dappunq.persistence.entities.*;
@@ -230,7 +231,8 @@ class OrderManagementControllerE2ETest {
             String path, String content, UserEntity account) {
         return post(path)
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + jwtService.generateToken(
-                        new UserPrincipal(new User(account.getId(), account.getNombre(), account.getEmail(), account.getPasswordHash()))))
+                        new UserPrincipal(new User(account.getId(), account.getNombre(), account.getEmail(),
+                            account.getPasswordHash(), new SaldoCreditos(new BigDecimal("100.00"), new BigDecimal("0.00"))))))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(content);
     }
